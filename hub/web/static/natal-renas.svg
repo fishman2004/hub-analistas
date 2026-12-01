@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 190" aria-hidden="true">
+  <!-- Três renas voando sozinhas (sem o trenó), desenho próprio do Hub (fase 27), no mesmo traço das renas do
+       Papai Noel. Revezam com ele nas passadas (Configurações → Papai Noel → Quem passa). -->
+  <style>
+    .perna-a, .perna-b { transform-box: fill-box; transform-origin: 50% 0; animation: galope .34s ease-in-out infinite alternate; }
+    .perna-b { animation-direction: alternate-reverse; }
+    .rastro circle { animation: brilho .5s ease-in-out infinite alternate; }
+    .rastro circle:nth-child(2n) { animation-delay: .25s; }
+    @keyframes galope { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+    @keyframes brilho { from { opacity: .2; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="pn-rena" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6438"/><stop offset="1" stop-color="#6b4024"/></linearGradient>
+  </defs>
+  <g class="rastro" fill="#ffe08a">
+    <circle cx="6" cy="120" r="2.2"/><circle cx="20" cy="136" r="1.6"/><circle cx="12" cy="104" r="1.3"/><circle cx="30" cy="150" r="1.2"/>
+  </g>
+  <g transform="translate(30 92) scale(0.9)">
+    <g class="perna-a" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M18 50 L 8 78"/><path d="M68 50 L 60 78"/></g>
+    <g class="perna-b" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M26 50 L 34 78"/><path d="M76 50 L 86 76"/></g>
+    <ellipse cx="46" cy="40" rx="40" ry="17" fill="url(#pn-rena)"/>
+    <path d="M6 34 C 0 28, -2 24, 2 22" fill="none" stroke="#efe2c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 34 C 86 20, 92 10, 100 6" stroke="url(#pn-rena)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <ellipse cx="108" cy="8" rx="15" ry="9" fill="#8a5631"/>
+    <circle cx="122" cy="10" r="3.6" fill="#2b1d14"/>
+    <circle cx="106" cy="4" r="1.8" fill="#1b120c"/>
+    <path d="M100 -2 L 96 -18 L 88 -26 M96 -18 L 104 -26 M98 -10 L 90 -12" fill="none" stroke="#c9a06a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M78 34 C 84 40, 92 38, 96 30" fill="none" stroke="#2f7d4a" stroke-width="5"/>
+    <circle cx="88" cy="38" r="3" fill="#f4d27a"/>
+  </g>
+  <g transform="translate(170 40) scale(1)">
+    <g class="perna-a" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M18 50 L 8 78"/><path d="M68 50 L 60 78"/></g>
+    <g class="perna-b" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M26 50 L 34 78"/><path d="M76 50 L 86 76"/></g>
+    <ellipse cx="46" cy="40" rx="40" ry="17" fill="url(#pn-rena)"/>
+    <path d="M6 34 C 0 28, -2 24, 2 22" fill="none" stroke="#efe2c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 34 C 86 20, 92 10, 100 6" stroke="url(#pn-rena)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <ellipse cx="108" cy="8" rx="15" ry="9" fill="#8a5631"/>
+    <circle cx="122" cy="10" r="3.6" fill="#2b1d14"/>
+    <circle cx="106" cy="4" r="1.8" fill="#1b120c"/>
+    <path d="M100 -2 L 96 -18 L 88 -26 M96 -18 L 104 -26 M98 -10 L 90 -12" fill="none" stroke="#c9a06a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M78 34 C 84 40, 92 38, 96 30" fill="none" stroke="#d52a26" stroke-width="5"/>
+    <circle cx="88" cy="38" r="3" fill="#f4d27a"/>
+  </g>
+  <g transform="translate(320 76) scale(0.95)">
+    <g class="perna-a" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M18 50 L 8 78"/><path d="M68 50 L 60 78"/></g>
+    <g class="perna-b" stroke="#5a341c" stroke-width="5" stroke-linecap="round"><path d="M26 50 L 34 78"/><path d="M76 50 L 86 76"/></g>
+    <ellipse cx="46" cy="40" rx="40" ry="17" fill="url(#pn-rena)"/>
+    <path d="M6 34 C 0 28, -2 24, 2 22" fill="none" stroke="#efe2c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 34 C 86 20, 92 10, 100 6" stroke="url(#pn-rena)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <ellipse cx="108" cy="8" rx="15" ry="9" fill="#8a5631"/>
+    <circle cx="122" cy="10" r="3.6" fill="#2b1d14"/>
+    <circle cx="106" cy="4" r="1.8" fill="#1b120c"/>
+    <path d="M100 -2 L 96 -18 L 88 -26 M96 -18 L 104 -26 M98 -10 L 90 -12" fill="none" stroke="#c9a06a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M78 34 C 84 40, 92 38, 96 30" fill="none" stroke="#2a6db5" stroke-width="5"/>
+    <circle cx="88" cy="38" r="3" fill="#f4d27a"/>
+  </g>
+</svg>

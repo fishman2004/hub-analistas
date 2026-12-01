@@ -31,6 +31,9 @@ SETTING_SANTA_SOUND = "natal_noel_som"  # "1": guizos quando ele passa na TV (pa
 SETTING_TRACKS = "natal_faixas"      # as faixas ligadas, separadas por vírgula (sem a linha: todas)
 SETTING_ORDER = "natal_ordem"        # "aleatoria" ou "lista"
 SETTING_GAP = "natal_intervalo"      # segundos de silêncio entre uma música e outra
+SETTING_SANTA_WHO = "natal_noel_quem"   # quem passa: Papai Noel e renas revezando, só ele ou só as renas
+SETTING_BACKGROUND = "natal_fundo"       # o fundo: neve e lareira alternando, só a neve ou só a lareira
+SETTING_BACKGROUND_MINUTES = "natal_fundo_minutos"
 SETTING_ALERT_SOUND = "som_aviso"  # vale o ano todo, não só no Natal
 
 MODES = {"auto": "Automático (1º de dezembro a 6 de janeiro)", "ligado": "Ligado agora", "desligado": "Desligado"}
@@ -39,6 +42,9 @@ SANTA_WHERE = {"tv_app": "Na TV e no app", "tv": "Só na TV", "app": "Só no app
 SANTA_HEIGHTS = {"sorteada": "Cada vez numa altura", "topo": "Em cima", "meio": "No meio", "baixo": "Embaixo"}
 DEFAULT_SANTA_MINUTES = 6
 SANTA_MIN, SANTA_MAX = 1, 60
+SANTA_WHO = {"alterna": "Papai Noel e renas, revezando", "noel": "Só o Papai Noel", "renas": "Só as renas"}
+BACKGROUNDS = {"alterna": "Neve e lareira, alternando", "neve": "Só a neve", "lareira": "Só a lareira"}
+DEFAULT_BACKGROUND_MINUTES = 3
 ALERT_SOUNDS = {
     "auto": "Automático (sinos de Natal no Natal, o de sempre no resto do ano)",
     "padrao": "O de sempre",
@@ -76,6 +82,7 @@ def config(db: Database) -> dict:
         "tv_style": style if style in TV_STYLES else "vermelho",
         **santa_and_sound(db),
         **music_options(db),
+        "background": background(db),
     }
 
 
@@ -96,12 +103,14 @@ def santa_and_sound(db: Database) -> dict:
     minutes = get_setting(db, SETTING_SANTA_MINUTES)
     height = get_setting(db, SETTING_SANTA_HEIGHT)
     sound = get_setting(db, SETTING_ALERT_SOUND)
+    who = get_setting(db, SETTING_SANTA_WHO)
     return {
         "santa_where": where if where in SANTA_WHERE else "tv_app",
         "santa_minutes": int(minutes) if minutes and minutes.isdigit() and SANTA_MIN <= int(minutes) <= SANTA_MAX
         else DEFAULT_SANTA_MINUTES,
         "santa_height": height if height in SANTA_HEIGHTS else "sorteada",
         "santa_sound": get_setting(db, SETTING_SANTA_SOUND) == "1",
+        "santa_who": who if who in SANTA_WHO else "alterna",
         "alert_sound": sound if sound in ALERT_SOUNDS else "auto",
     }
 
@@ -111,7 +120,18 @@ def santa_for(db: Database, place: str) -> dict | None:
     cfg = santa_and_sound(db)
     if cfg["santa_where"] not in ("tv_app", place):
         return None
-    return {"minutos": cfg["santa_minutes"], "altura": cfg["santa_height"], "som": cfg["santa_sound"]}
+    return {"minutos": cfg["santa_minutes"], "altura": cfg["santa_height"], "som": cfg["santa_sound"],
+            "quem": cfg["santa_who"]}
+
+
+def background(db: Database) -> dict:
+    """O fundo do tema (fase 27): neve e lareira alternando (padrão, a cada 3 minutos), só a neve ou só a lareira.
+    A troca é pelo relógio (minutos desde 1970), então a TV e todos os PCs trocam juntos."""
+    mode = get_setting(db, SETTING_BACKGROUND)
+    minutes = get_setting(db, SETTING_BACKGROUND_MINUTES)
+    return {"modo": mode if mode in BACKGROUNDS else "alterna",
+            "minutos": int(minutes) if minutes and minutes.isdigit() and SANTA_MIN <= int(minutes) <= SANTA_MAX
+            else DEFAULT_BACKGROUND_MINUTES}
 
 
 def alert_sound(db: Database, today: date) -> str:
@@ -144,6 +164,7 @@ def tv_payload(db: Database, now: datetime) -> dict:
             "faltam": days_to_christmas(now.date()) if on else None,
             # Papai Noel (fase 27): None = não passa na TV; "agora" muda quando alguém pede para ele passar já
             "noel": santa_for(db, "tv") if on else None,
+            "fundo": background(db),
             "noel_agora": get_setting(db, SETTING_SANTA_NOW) or ""}
 
 
@@ -181,10 +202,10 @@ def save_config(db: Database, now: datetime, actor: Person, mode: str, music: bo
 
 
 def save_santa(db: Database, now: datetime, actor: Person, where: str, minutes: str, height: str,
-               sound: bool = False) -> None:
+               sound: bool = False, who: str = "alterna") -> None:
     if actor is None or not actor.is_admin:
         raise PermissionError("Só administradores podem fazer isso.")
-    if where not in SANTA_WHERE or height not in SANTA_HEIGHTS:
+    if where not in SANTA_WHERE or height not in SANTA_HEIGHTS or who not in SANTA_WHO:
         raise ValidationError("Escolha onde e em que altura o Papai Noel passa.")
     minutes = minutes.strip()
     if not minutes.isdigit() or not SANTA_MIN <= int(minutes) <= SANTA_MAX:
@@ -194,6 +215,7 @@ def save_santa(db: Database, now: datetime, actor: Person, where: str, minutes: 
         put_setting(conn, SETTING_SANTA_MINUTES, None if int(minutes) == DEFAULT_SANTA_MINUTES else str(int(minutes)))
         put_setting(conn, SETTING_SANTA_HEIGHT, None if height == "sorteada" else height)
         put_setting(conn, SETTING_SANTA_SOUND, "1" if sound else None)
+        put_setting(conn, SETTING_SANTA_WHO, None if who == "alterna" else who)
         log_event(conn, now, actor.id, "config_natal", "config:natal",
                   f"Papai Noel: {SANTA_WHERE[where].lower()}, a cada {int(minutes)} min, {SANTA_HEIGHTS[height].lower()}")
 
@@ -213,3 +235,19 @@ def save_alert_sound(db: Database, now: datetime, actor: Person, sound: str) -> 
     with db.connect() as conn:
         put_setting(conn, SETTING_ALERT_SOUND, None if sound == "auto" else sound)
         log_event(conn, now, actor.id, "config_som_aviso", "config:som", ALERT_SOUNDS[sound])
+
+
+def save_background(db: Database, now: datetime, actor: Person, mode: str, minutes: str) -> None:
+    if actor is None or not actor.is_admin:
+        raise PermissionError("Só administradores podem fazer isso.")
+    if mode not in BACKGROUNDS:
+        raise ValidationError("Escolha o fundo: neve e lareira alternando, só a neve ou só a lareira.")
+    minutes = minutes.strip()
+    if not minutes.isdigit() or not SANTA_MIN <= int(minutes) <= SANTA_MAX:
+        raise ValidationError(f"Troca do fundo: use de {SANTA_MIN} a {SANTA_MAX} minutos.")
+    with db.connect() as conn:
+        put_setting(conn, SETTING_BACKGROUND, None if mode == "alterna" else mode)
+        put_setting(conn, SETTING_BACKGROUND_MINUTES,
+                    None if int(minutes) == DEFAULT_BACKGROUND_MINUTES else str(int(minutes)))
+        log_event(conn, now, actor.id, "config_natal", "config:natal",
+                  f"fundo: {BACKGROUNDS[mode].lower()}, a cada {int(minutes)} min")

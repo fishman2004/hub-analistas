@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" aria-hidden="true">
+  <!-- Lareira de tijolos com meias e festão, desenho próprio do Hub (fase 27). O fogo é desenhado por
+       cima, num <canvas> no buraco da lareira (natal.js), com a luz quente piscando no fundo da tela. -->
+  <defs>
+    <pattern id="lr-tijolo" width="40" height="20" patternUnits="userSpaceOnUse">
+      <rect width="40" height="20" fill="#8e3b2a"/>
+      <path d="M0 0.5 H40 M0 10.5 H40 M20 0 V10 M0 10 V20 M40 10 V20" stroke="#5f2419" stroke-width="1.6"/>
+    </pattern>
+    <linearGradient id="lr-madeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4b2f"/><stop offset="1" stop-color="#4b2c1b"/></linearGradient>
+    <radialGradient id="lr-boca" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#5a2410"/><stop offset=".6" stop-color="#200c06"/><stop offset="1" stop-color="#0e0604"/></radialGradient>
+  </defs>
+  <rect x="24" y="70" width="352" height="246" fill="url(#lr-tijolo)"/>
+  <rect x="24" y="70" width="352" height="246" fill="none" stroke="#4a1c13" stroke-width="3"/>
+  <path d="M86 316 V172 C 86 130, 120 118, 200 118 C 280 118, 314 130, 314 172 V316 Z" fill="url(#lr-boca)" stroke="#3a150d" stroke-width="6"/>
+  <!-- lenha -->
+  <rect x="126" y="286" width="150" height="20" rx="10" fill="#5b3420" transform="rotate(-7 200 296)"/>
+  <rect x="122" y="286" width="150" height="20" rx="10" fill="#6d4027" transform="rotate(8 200 296)"/>
+  <circle cx="128" cy="300" r="8" fill="#a8774f"/><circle cx="272" cy="298" r="8" fill="#a8774f"/>
+  <!-- piso e cornija -->
+  <rect x="0" y="312" width="400" height="18" rx="3" fill="#3e2419"/>
+  <rect x="6" y="50" width="388" height="24" rx="4" fill="url(#lr-madeira)"/>
+  <rect x="0" y="44" width="400" height="10" rx="3" fill="#8a5a3a"/>
+  <!-- festão com bolinhas -->
+  <path d="M8 56 C 50 84, 90 84, 130 60 C 170 84, 230 84, 270 60 C 310 84, 350 84, 392 56" fill="none" stroke="#1f6b3a" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#ffd166"><circle cx="60" cy="74" r="4"/><circle cx="200" cy="76" r="4"/><circle cx="340" cy="74" r="4"/></g>
+  <g fill="#e2453f"><circle cx="100" cy="72" r="4"/><circle cx="160" cy="72" r="4"/><circle cx="240" cy="72" r="4"/><circle cx="300" cy="72" r="4"/></g>
+  <!-- meias -->
+  <g>
+    <path d="M58 74 H86 V112 C 86 124, 78 128, 66 128 H50 C 42 128, 40 118, 48 114 L 58 108 Z" fill="#c62828"/>
+    <rect x="54" y="72" width="36" height="12" rx="4" fill="#fff"/>
+    <path d="M186 74 H214 V112 C 214 124, 206 128, 194 128 H178 C 170 128, 168 118, 176 114 L 186 108 Z" fill="#1f7a45"/>
+    <rect x="182" y="72" width="36" height="12" rx="4" fill="#fff"/>
+    <path d="M314 74 H342 V112 C 342 124, 334 128, 322 128 H306 C 298 128, 296 118, 304 114 L 314 108 Z" fill="#c62828"/>
+    <rect x="310" y="72" width="36" height="12" rx="4" fill="#fff"/>
+  </g>
+  <!-- velas -->
+  <rect x="20" y="18" width="12" height="28" rx="2" fill="#f4efe6"/><path d="M26 6 C 30 12, 30 16, 26 18 C 22 16, 22 12, 26 6 Z" fill="#ffb347"/>
+  <rect x="368" y="22" width="12" height="24" rx="2" fill="#f4efe6"/><path d="M374 10 C 378 16, 378 20, 374 22 C 370 20, 370 16, 374 10 Z" fill="#ffb347"/>
+</svg>

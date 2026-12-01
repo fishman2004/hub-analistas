@@ -57,6 +57,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
     # tema de Natal (fase 27): o base.html pergunta se está ligado hoje para vestir o app
     templates.env.globals["natal_ligado"] = lambda: natal.is_on(db, clock().date())
     templates.env.globals["natal_noel_app"] = lambda: natal.santa_for(db, "app")
+    templates.env.globals["natal_fundo"] = lambda: natal.background(db)
 
     @app.middleware("http")
     async def same_origin_only(request: Request, call_next):
@@ -1831,6 +1832,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
                     natal_cfg=natal.config(db), natal_modos=natal.MODES, natal_tv=natal.TV_STYLES,
                     natal_faixas=natal.TRACKS, natal_ordens=natal.ORDERS, natal_intervalo_max=natal.GAP_MAX,
                     natal_onde=natal.SANTA_WHERE, natal_alturas=natal.SANTA_HEIGHTS, sons_aviso=natal.ALERT_SOUNDS,
+                    natal_quem=natal.SANTA_WHO, natal_fundos=natal.BACKGROUNDS,
                     noel_limites={"min": natal.SANTA_MIN, "max": natal.SANTA_MAX}, natal_hoje=natal.is_on(db, clock().date()),
                     drive_limits={"min": drive.MINUTES_MIN, "max": drive.MINUTES_MAX}, pombo=pombo_config(db),
                     stale_limits={"min": STALE_MIN, "max": STALE_MAX},
@@ -1948,15 +1950,26 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
 
     @app.post("/configuracoes/natal/noel")
     def configuracoes_natal_noel(request: Request, onde: str = Form("tv_app"), minutos: str = Form(""),
-                                 altura: str = Form("sorteada"), som: str = Form("")):
+                                 altura: str = Form("sorteada"), som: str = Form(""), quem: str = Form("alterna")):
         user, stop = admin_only(request)
         if stop:
             return stop
         try:
-            natal.save_santa(db, clock(), user, onde, minutos, altura, bool(som))
+            natal.save_santa(db, clock(), user, onde, minutos, altura, bool(som), quem)
         except ValidationError as exc:
             return config_page(request, user, 422, error_noel=str(exc))
         return config_page(request, user, ok_noel="Salvo. A TV usa em até 5 segundos; no app, vale na próxima página.")
+
+    @app.post("/configuracoes/natal/fundo")
+    def configuracoes_natal_fundo(request: Request, fundo: str = Form("alterna"), minutos: str = Form("")):
+        user, stop = admin_only(request)
+        if stop:
+            return stop
+        try:
+            natal.save_background(db, clock(), user, fundo, minutos)
+        except ValidationError as exc:
+            return config_page(request, user, 422, error_fundo=str(exc))
+        return config_page(request, user, ok_fundo=True)
 
     @app.post("/configuracoes/natal/noel-agora")
     def configuracoes_natal_noel_agora(request: Request):

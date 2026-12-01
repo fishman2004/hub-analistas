@@ -296,7 +296,8 @@
     natalLigado = Boolean(n.ligado);
     noelComSom = Boolean(n.noel && n.noel.som);
     window.HubNatal.vestir(natalLigado, {
-      noel: n.noel || null,  // onde, de quanto em quanto tempo e em que altura: Configurações → Papai Noel
+      noel: n.noel || null,  // quem passa, onde, de quanto em quanto tempo e em que altura: Configurações → Papai Noel
+      fundo: n.fundo,  // neve e lareira alternando (pelo relógio), só a neve ou só a lareira
       // guizos só se ligados em Configurações → Papai Noel (padrão: ele passa em silêncio)
       aoPassar: () => { if (noelComSom && window.HubNatal.musica.ligada) window.HubNatal.guizosDoTreno(); },
     });

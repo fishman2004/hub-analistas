@@ -57,11 +57,38 @@
   </div>
 </form>
 
+<form class="ficha cartao-form" method="post" action="/configuracoes/natal/fundo" id="fundo-natal">
+  <h2>🔥 Fundo: neve e lareira</h2>
+  {% if error_fundo %}<div class="erro" role="alert">{{ error_fundo }}</div>{% endif %}
+  {% if ok_fundo %}<div class="sucesso" role="status">Salvo. A TV troca em até 5 segundos; no app, vale na próxima página.</div>{% endif %}
+  <p class="ajuda">Atrás dos cartões, a neve caindo e uma lareira acesa, com a luz do fogo no fundo. Alternando, a TV e todos os PCs trocam juntos, com um esmaecido.</p>
+  <fieldset class="escolhas">
+    <legend>Fundo</legend>
+    {% for valor, rotulo in natal_fundos.items() %}
+    <label class="check"><input type="radio" name="fundo" value="{{ valor }}" {% if natal_cfg.background.modo == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <div>
+    <label for="fundo-minutos">Alternando, troca a cada (minutos)</label>
+    <input class="curto" type="number" id="fundo-minutos" name="minutos" value="{{ natal_cfg.background.minutos }}" min="{{ noel_limites.min }}" max="{{ noel_limites.max }}" required>
+  </div>
+  <div class="natal-botoes">
+    <button>Salvar</button>
+    <button type="button" class="discreto" id="fundo-ver" hidden>Ver a lareira aqui</button>
+  </div>
+</form>
+
 <form class="ficha cartao-form" method="post" action="/configuracoes/natal/noel" id="papai-noel">
   <h2>🎅 Papai Noel</h2>
   {% if error_noel %}<div class="erro" role="alert">{{ error_noel }}</div>{% endif %}
   {% if ok_noel %}<div class="sucesso" role="status">{{ ok_noel }}</div>{% endif %}
-  <p class="ajuda">Com o tema de Natal ligado, o Papai Noel no trenó atravessa a tela de vez em quando, sem atrapalhar os cliques.</p>
+  <p class="ajuda">Com o tema de Natal ligado, o Papai Noel no trenó (ou as renas sozinhas) atravessa a tela de vez em quando, sem atrapalhar os cliques.</p>
+  <fieldset class="escolhas">
+    <legend>Quem passa</legend>
+    {% for valor, rotulo in natal_quem.items() %}
+    <label class="check"><input type="radio" name="quem" value="{{ valor }}" {% if natal_cfg.santa_who == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
   <fieldset class="escolhas">
     <legend>Onde ele passa</legend>
     {% for valor, rotulo in natal_onde.items() %}

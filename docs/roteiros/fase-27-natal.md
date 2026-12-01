@@ -33,5 +33,9 @@ Leva uns 10 minutos, com a TV da sala ligada e com som. Esta fase não muda o ba
 - Em **Configurações → Tema de Natal**, desmarque uma música, escolha **Na ordem da lista** e um silêncio de 10 segundos e salve. Clique em **Ouvir a música aqui** e use **⏭ Próxima** para passar.
 - Com a TV aberta no mesmo PC, ao clicar em **Ouvir a música aqui** a TV para (só uma aba toca por vez); ao parar, a TV volta a tocar em alguns segundos. Duas abas da TV no mesmo PC: só uma toca.
 
+## Lareira e renas
+- Em **Configurações → 🔥 Fundo**, deixe **Neve e lareira, alternando** e troque a cada **1** minuto para testar: a neve some devagar e a lareira acesa aparece (na TV, no meio, embaixo; no app, no canto). **Ver a lareira aqui** mostra na hora no seu PC.
+- Em **Configurações → 🎅 Papai Noel → Quem passa**, com **revezando**, uma passada é do Papai Noel e a outra das renas. **Ver passar aqui** mostra quem é a vez.
+
 ## Desligar
 14. Em **Configurações → Tema de Natal**, escolha **Desligado** (ou **Automático**, que desliga sozinho depois de 6 de janeiro) e salve. O app volta ao normal na próxima página e a TV em até 5 segundos.
