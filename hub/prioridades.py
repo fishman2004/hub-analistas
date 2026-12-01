@@ -23,14 +23,14 @@ from .people import Person, ValidationError, list_people
 
 MAX_TITLE = 120
 MAX_STEPS, MAX_STEP = 8, 80
-# as etapas das metas do mês, na ordem do Kayo (o analista marca todas, inclusive as do gerente)
+# as etapas das metas do mês, na minha ordem (o analista marca todas, inclusive as do gerente)
 GOAL_STEPS = (
     "Enviar o arquivo ao gerente",
     "Gerente fazendo ajustes com a supervisão",
     "Gerente devolve a planilha",
     "Upload no sistema (375, 353 e 399)",
 )
-# lista padrão do mês, com os itens do Kayo: (título, pasta, prazo em dia do mês, etapas).
+# lista padrão do mês, com os meus itens: (título, pasta, prazo em dia do mês, etapas).
 # Depois de criada, dá para remover e acrescentar itens à vontade.
 DEFAULT_LIST: list[tuple[str, str | None, int | None, tuple[str, ...]]] = [
     ("Metas do mês", None, None, GOAL_STEPS),

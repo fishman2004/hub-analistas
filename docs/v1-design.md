@@ -1,8 +1,8 @@
-# Hub dos Analistas (API) — Versão 1 — Documento de Design
+# Hub dos Analistas (API) · Versão 1 · Design
 
-**Data:** 18/10/2026 · **Autor:** Kayo Ibiapino (analista de dados, Polybalas) · **Status:** aguardando aprovação
+**Data:** 18/10/2026 · **Autor:** Kayo Ibiapino (analista de dados, Polybalas) · **Status:** aprovado
 
-> Legenda: o que o Kayo decidiu está escrito como decisão. O que foi escolha técnica está marcado com **[escolha técnica]** e pode ser contestado.
+> Legenda: o que eu decidi está escrito como decisão. O que foi escolha técnica está marcado com **[escolha técnica]** e pode ser contestado.
 > Levantamento completo da equipe e das rotinas (para revisar com os analistas): documento "Hub dos Analistas: equipe e rotinas".
 
 ---
@@ -41,11 +41,11 @@ Esta é a **versão 1** de um projeto maior, o hub "API (Analistas da Polybalas 
 | Restrição | Consequência |
 |---|---|
 | Sem dinheiro | Ferramentas gratuitas e de código aberto. |
-| **PC reserva da sala** ligado na TV, sempre ligado (decisão do Kayo) | Ele roda o Hub e mostra a tela da TV. |
+| **PC reserva da sala** ligado na TV, sempre ligado (decisão minha) | Ele roda o Hub e mostra a tela da TV. |
 | Analistas usam os próprios PCs na rede da empresa | Abrem o app pelo navegador no endereço do PC reserva. Não instalam nada. |
 | Sem administrador nos PCs | Instalação no PC reserva "só para o usuário", como no Pombo. **Risco:** o Firewall do Windows pode exigir admin para aceitar conexões de outros PCs (seção 10). |
 | Desenvolvimento no PC pessoal, execução na empresa | Repositório no GitHub com dados fictícios; dados reais só no PC reserva. |
-| O Kayo está aprendendo | Mesmas tecnologias do Pombo; código simples e em etapas. |
+| Estou aprendendo a programar | Mesmas tecnologias do Pombo; código simples e em etapas. |
 
 ## 4. Como funciona
 
@@ -61,7 +61,7 @@ Esta é a **versão 1** de um projeto maior, o hub "API (Analistas da Polybalas 
 ```
 
 ### 4.1 Escolhas de tecnologia **[escolha técnica]**
-- **Python 3.12+ + FastAPI + Jinja2**, como no Pombo. O Kayo já conhece a estrutura e o hub "API" de verdade terá uma API web.
+- **Python 3.12+ + FastAPI + Jinja2**, como no Pombo. Já conheço a estrutura e o hub "API" de verdade terá uma API web.
 - **SQLite** num arquivo no PC reserva. Diferente do Pombo (CSV), aqui várias pessoas escrevem ao mesmo tempo e só um programa acessa o arquivo, então um banco de verdade é mais simples e seguro. Vem com o Python, sem instalar nada.
 - **Atualização ao vivo:** a TV e o app consultam o servidor a cada poucos segundos (*polling*). É mais simples e robusto que WebSocket. Atraso de alguns segundos é aceitável.
 - **TV:** Edge ou Chrome em **modo quiosque** (tela cheia, sem barras), aberto sozinho quando o Windows inicia, sem precisar de admin.
@@ -69,19 +69,19 @@ Esta é a **versão 1** de um projeto maior, o hub "API (Analistas da Polybalas 
 
 ### 4.2 Quem é quem **[escolha técnica]**
 - Sem senha: na primeira vez, o analista escolhe o próprio nome numa lista, e o navegador lembra. É uma equipe pequena, numa rede interna, e senha seria atrito sem ganho real na v1.
-- **Todos podem lançar e mover qualquer demanda** (ex.: o Kayo lança uma para a Elisa). O histórico registra **quem** fez cada mudança.
+- **Todos podem lançar e mover qualquer demanda** (ex.: eu lanço uma para outra analista). O histórico registra **quem** fez cada mudança.
 - A lista de pessoas, com nome, iniciais e cor, é cadastrada numa tela simples de configuração.
 
 ## 5. Comportamento
 
 ### 5.1 Demanda (cartão)
-Campos (decididos pelo Kayo):
+Campos (decididos por mim):
 - **Título** (obrigatório)
 - **Dono** (obrigatório): o analista responsável
 - **Pasta** (opcional): A, B, C, D, E, F, G (Canal Farma)
 - **Pedido por** (opcional, texto livre), ex.: "Rafael"
 - **Prazo** (opcional, data). Depois do prazo e fora de "Concluído", o cartão aparece **atrasado** na TV.
-- **Reservada** (opcional, marcar ou não; decisão do Kayo). Para demandas sensíveis, como comissões, desempenho de vendedores ou pedidos da diretoria. Na TV, o cartão de uma demanda reservada mostra só **"Demanda reservada"**, com a cor e as iniciais do dono. Título, pasta e "pedido por" ficam visíveis apenas no app. O prazo e o "atrasado" continuam aparecendo.
+- **Reservada** (opcional, marcar ou não; decisão minha). Para demandas sensíveis, como comissões, desempenho de vendedores ou pedidos da diretoria. Na TV, o cartão de uma demanda reservada mostra só **"Demanda reservada"**, com a cor e as iniciais do dono. Título, pasta e "pedido por" ficam visíveis apenas no app. O prazo e o "atrasado" continuam aparecendo.
 
 Situação: **A fazer → Fazendo → Concluído**. Pode voltar uma coluna, por exemplo de Fazendo para A fazer. Excluir pede confirmação e fica no histórico.
 
@@ -95,7 +95,7 @@ Situação: **A fazer → Fazendo → Concluído**. Pode voltar uma coluna, por 
 - **Sem conexão:** se o servidor parar, a TV mantém a última tela e mostra um aviso discreto "sem atualização desde HH:MM". Ela volta sozinha quando o servidor voltar.
 
 ### 5.3 Presença
-- Status (decididos pelo Kayo): **Na sala**, **Em reunião**, **Pausa** (banheiro, café), **Fora da empresa**.
+- Status (decididos por mim): **Na sala**, **Em reunião**, **Pausa** (banheiro, café), **Fora da empresa**.
 - Marcada **só pela própria pessoa** no app, com um toque.
 - **Todo dia, à meia-noite, todos voltam para "Fora da empresa"** **[escolha técnica]**. Assim, quem não veio não aparece "Na sala" por engano. Ao chegar, a pessoa marca "Na sala".
 
@@ -145,7 +145,7 @@ Como no Pombo: README com prints e GIF da TV; instalação; arquitetura; seguran
 | PC reserva desligado ou reiniciado | Abre com o Windows; impede suspensão; a TV volta sozinha. |
 | Queda de energia corrompe o banco | SQLite em modo WAL + cópia diária. |
 | Equipe não adota (esquece de marcar) | Status com um toque; app leve; reset diário para "Fora", o que incentiva marcar "Na sala" ao chegar. |
-| O nome "API" confunde com o termo técnico | Usar "Hub dos Analistas" na interface; "API" como nome do projeto. A decisão final é do Kayo. |
+| O nome "API" confunde com o termo técnico | Usar "Hub dos Analistas" na interface; "API" como nome do projeto. Decidi manter assim. |
 
 ## 11. Roadmap (aparece na documentação)
 

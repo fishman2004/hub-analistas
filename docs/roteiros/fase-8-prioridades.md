@@ -34,4 +34,4 @@ Leva uns 10 minutos, com o app aberto em dois PCs (ou duas pessoas) e olhando pa
 ## Regras de sempre
 15. A TV nunca rola. Com muitos itens (uns 12 ou mais), a tela usa duas colunas e, se ainda não couber, passa as páginas sozinha com um fade ("1/2" ao lado do contador).
 
-Algumas escolhas desta fase ainda esperam a confirmação do Kayo (pendentes do mês passado, criar a lista sozinha no dia 1º e outras): veja [decisoes.md](../decisoes.md#em-aberto-confirmar-com-o-kayo).
+Algumas escolhas desta fase ainda estão em aberto (pendentes do mês passado, criar a lista sozinha no dia 1º e outras): veja [decisoes.md](../decisoes.md#em-aberto-prioridades).

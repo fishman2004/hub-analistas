@@ -215,7 +215,7 @@ def set_routine_active(db: Database, now: datetime, actor: Person, routine_id: i
 
 
 def remove_routine(db: Database, now: datetime, actor: Person, routine_id: int) -> Routine:
-    """Remover (pedido do Kayo): a rotina sai da lista, do quadro e da TV. Ela não é apagada, porque as
+    """Remover: a rotina sai da lista, do quadro e da TV. Ela não é apagada, porque as
     demandas que já gerou e o histórico apontam para ela; as outras rotinas param de esperar por ela."""
     if not can_manage(actor):
         raise PermissionError("Só o gestor e os administradores mudam as rotinas.")
@@ -233,7 +233,7 @@ def remove_routine(db: Database, now: datetime, actor: Person, routine_id: int) 
         return routine
 
 
-# As rotinas que o Kayo passou (outubro de 2026). O responsável é quem clica em "Criar rotinas
+# As minhas rotinas (outubro de 2026). O responsável é quem clica em "Criar rotinas
 # sugeridas" e dá para mudar depois. Os itens do início do mês ficam para a fase 8.
 SUGGESTED = (
     # nome, dias, aparece às, prazo, pastas, liberada depois de (nome, horário)

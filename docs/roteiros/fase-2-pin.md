@@ -6,8 +6,8 @@ Leva uns 15 minutos. **Faça logo depois de atualizar**, antes da equipe abrir o
 1. No PC da sala: extraia o ZIP por cima da pasta do Hub, rode `instalar.bat` e depois `iniciar.bat`.
 2. Confira que apareceu um arquivo `antes-da-v1-....db` em `%LOCALAPPDATA%\Hub\copias`. É a cópia do banco de antes da atualização.
 
-## Você (Kayo) entra primeiro
-3. No seu PC, abra o Hub. Agora o app pede para escolher o nome. Clique no seu.
+## Eu entro primeiro
+3. No meu PC, abro o Hub. Agora o app pede para escolher o nome. Clico no meu.
 4. Aparece **Primeiro acesso: crie o seu PIN** e o aviso de que quem criar o primeiro PIN vira administrador. Crie o PIN e entre.
 5. O quadro, as demandas e o histórico de antes continuam lá.
 6. No menu aparece **Pessoas**. Abra: cada pessoa tem o papel (Analista ou Gestor), a caixa **Administrador** e "Ainda sem PIN" para quem não entrou.

@@ -1,4 +1,4 @@
-"""Zerar o histórico (pedido do Kayo, 26/11/2026): apagar o que foi feito nos testes antes de começar o uso oficial.
+"""Zerar o histórico (26/11/2026): apagar o que foi feito nos testes antes de começar o uso oficial.
 
 Só um administrador, com o próprio PIN e digitando APAGAR. Apaga o que ACONTECEU (demandas, histórico, marcas,
 compromissos...) e mantém o que foi MONTADO: pessoas e PINs, rotinas, trilhas, rotinas do mês, modos da TV,

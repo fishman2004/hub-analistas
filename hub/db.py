@@ -357,7 +357,7 @@ MIGRATIONS: list[tuple[int, str]] = [
         );
     """),
     (16, """
-        -- rotinas com mais de um responsável (pedido do Kayo, 23/10/2026): a ordem conta, o primeiro continua
+        -- rotinas com mais de um responsável (23/10/2026): a ordem conta, o primeiro continua
         -- em routines.owner_id (é o dono do cartão). E "Remover" uma rotina: ela some da lista, mas fica
         -- guardada, porque as demandas e o histórico de antes apontam para ela.
         CREATE TABLE routine_people (

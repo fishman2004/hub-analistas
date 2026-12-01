@@ -1,7 +1,7 @@
 # Plano do Hub dos Analistas · v5 (calendário de rotinas, trilha do dia e animações)
 
-> Pedido do Kayo em 22/10/2026, com duas sugestões do gestor: um **calendário de rotinas** que também passe na TV e uma **trilha de rotinas** de cada analista ao longo do dia. Junto, o pedido de deixar o Hub inteiro mais vivo (animações) e com uma experiência de uso melhor.
-> **Situação:** em execução. As escolhas sem resposta do Kayo estão marcadas com **Padrão:** e anotadas em `decisoes.md` como "Em aberto (o Kayo confirma)".
+> Meu plano de 22/10/2026, com duas sugestões do gestor: um **calendário de rotinas** que também passe na TV e uma **trilha de rotinas** de cada analista ao longo do dia. Junto, a ideia de deixar o Hub inteiro mais vivo (animações) e com uma experiência de uso melhor.
+> **Situação:** em execução. As escolhas ainda sem resposta estão marcadas com **Padrão:** e anotadas em `decisoes.md` como "Em aberto".
 
 ## Ponto de partida
 
@@ -27,14 +27,14 @@ O `main` está na **1.10.0** (v4), com a migração **12**. Já existem e serão
 - **Categorias com cor**, editáveis, já com as do modelo. O texto sobre a cor (claro ou escuro) é calculado pelo contraste. **Destaque** pinta a rotina de vermelho, como as críticas do modelo.
 - **Responsável opcional:** quando os analistas mandarem as demandas, cada uma pode ter dono (as iniciais aparecem na TV).
 - **Feito no dia:** qualquer pessoa marca uma rotina do mês como feita naquele dia, e fica guardado quem e quando. Assim o "zoom no dia" da TV mostra o que já foi feito e o que falta, em vez de só repetir o plano.
-- **Na TV (o pedido do Kayo):** a tela **Rotinas do mês** mostra o mês inteiro, como o modelo, e, depois de um tempo, **dá um zoom no dia de hoje** (o quadradinho do dia cresce até ocupar a tela) e abre a lista do dia, grande, com as cores, os donos, o que já foi feito e o próximo dia útil ao lado. Com a TV pausada, ↑ ↓ alternam entre o mês e o dia. No PDF, viram duas folhas (o mês e o dia).
+- **Na TV (o que eu imaginei):** a tela **Rotinas do mês** mostra o mês inteiro, como o modelo, e, depois de um tempo, **dá um zoom no dia de hoje** (o quadradinho do dia cresce até ocupar a tela) e abre a lista do dia, grande, com as cores, os donos, o que já foi feito e o próximo dia útil ao lado. Com a TV pausada, ↑ ↓ alternam entre o mês e o dia. No PDF, viram duas folhas (o mês e o dia).
 - **No app:** uma visão nova no Calendário, **Rotinas do mês**, igual ao modelo (com o feriado em verde e hoje destacado) e com o botão de marcar feito no dia de hoje. O cadastro (rotinas e categorias) fica numa página própria, para o gestor e os administradores. Um botão **Criar as rotinas do modelo** cria as do print do gestor (sem nomes de pessoas), para começar e ajustar depois; as que os analistas mandarem entram pelo formulário.
 - **No calendário do mês e da semana:** um filtro "Rotinas do mês", desligado por padrão (lotaria o mês).
 
 ### Trilha do dia (rotinas micro)
 
 - **Cada analista tem a sua trilha**, por dia da semana. Um bloco tem início, fim, nome, o que fazer (uma linha por item), ícone, cor e o tipo (**tarefa** ou **pausa**, como o Intervalo, que nunca fica "não feito"). O mesmo bloco pode valer em vários dias da semana, para não repetir o cadastro.
-- **A luz, como o Kayo imaginou:**
+- **A luz, como eu imaginei:**
   - bloco que ainda não chegou: apagado;
   - **agora:** a luz pulsa no bloco e um ponto de luz anda pela trilha na hora certa;
   - **feito no horário:** luz forte (verde);
@@ -87,7 +87,7 @@ Ficam como ideia para depois (anotadas no roadmap):
 
 ## Fases
 
-A numeração continua (a v4 terminou na fase 18). Um branch e um PR por fase, empilhados na ordem, com o Kayo como autor.
+A numeração continua (a v4 terminou na fase 18). Um branch e um PR por fase, empilhados na ordem, no meu nome.
 
 | Fase | Entrega | Migração | Versão |
 |---|---|---|---|
@@ -97,7 +97,7 @@ A numeração continua (a v4 terminou na fase 18). Um branch e um PR por fase, e
 
 Regras de sempre: nada que exija administrador do Windows; migração automática com cópia antes, que só acrescenta; TV sem CDN, sem rolar e sem título de reservada; nenhum nome real no repositório; testes com pytest; roteiro manual em `docs/roteiros/`.
 
-## Padrões escolhidos (o Kayo confirma)
+## Padrões escolhidos (a confirmar)
 
 **Rotinas do mês (fase 19)**
 
