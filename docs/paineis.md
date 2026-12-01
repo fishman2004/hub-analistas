@@ -79,7 +79,7 @@ Todas mostram "atualizado às HH:MM" (pela data do arquivo) e o aviso **Dados de
 
 O Hub só relê um arquivo quando a data de modificação ou o tamanho mudam. A leitura roda em segundo plano: enquanto um arquivo grande é lido, a TV continua com os dados anteriores.
 
-## Respostas do Kayo (20/10/2026)
+## Regras de negócio que defini (20/10/2026)
 
 - Positivação é o atendimento único do mês, contado com contagem distinta de cliente.
 - Todas as posições de pedido contam; cancelado não vem na extração.

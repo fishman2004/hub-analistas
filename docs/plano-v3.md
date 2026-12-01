@@ -1,14 +1,14 @@
 # Plano do Hub dos Analistas · v3 (sugestões do gestor)
 
 > Repositório: https://github.com/fishman2004/hub-analistas
-> Pedido do Kayo (analista de dados, iniciante em programação), com as sugestões do gestor, em 21/10/2026. Explique o que fizer em linguagem simples.
-> **Situação:** aprovado pelo Kayo em 21/10/2026, com os padrões sugeridos nas perguntas do fim.
+> Meu plano para a v3, com as sugestões do gestor, de 21/10/2026. Escrevo tudo em linguagem simples.
+> **Situação:** aprovado em 21/10/2026, com os padrões sugeridos nas perguntas do fim.
 
 ## Situação atual
 
 O `main` está na **versão 1.1.0**: v1 + as fases 1 a 9 da v2 (tema, PIN e papéis, visão do gestor, TV em rotação, painéis de dados, banco de horas, rotinas com aviso, prioridades do mês, envios do Pombo) e o quadro "Avisos de hoje na TV". O banco está na **migração 6** (`db.MIGRATIONS`). A TV tem 8 telas registradas em `hub/telas.py` (`SCREENS`): Quadro, Prazos da semana, Prioridades do mês, Metas do mês, Metas do dia, Produtos foco, Fornecedores e Envios do dia.
 
-Antes de qualquer código, leia: `README.md`, `docs/arquitetura.md`, `docs/decisoes.md`, `docs/limitacoes.md`, `docs/seguranca-e-dados.md`, `docs/roadmap.md`, `docs/paineis.md` e este plano. Rode `pytest` e confirme que tudo passa.
+Antes de qualquer código, ler: `README.md`, `docs/arquitetura.md`, `docs/decisoes.md`, `docs/limitacoes.md`, `docs/seguranca-e-dados.md`, `docs/roadmap.md`, `docs/paineis.md` e este plano. Rodar `pytest` e confirmar que tudo passa.
 
 O que já existe e este plano aproveita:
 
@@ -19,14 +19,14 @@ O que já existe e este plano aproveita:
 ## Regras que valem para todas as fases (as mesmas da v2)
 
 1. **Nada que exija administrador do Windows.** Atualizar continua sendo extrair o ZIP por cima e rodar `instalar.bat`.
-2. **Dados de produção são sagrados.** Toda mudança no banco é uma migração versionada e automática (`db.MIGRATIONS` + `PRAGMA user_version`), com cópia antes, que só acrescenta. Teste a migração a partir de um banco da 1.1.0.
+2. **Dados de produção são sagrados.** Toda mudança no banco é uma migração versionada e automática (`db.MIGRATIONS` + `PRAGMA user_version`), com cópia antes, que só acrescenta. Testar a migração a partir de um banco da 1.1.0.
 3. **Regras da TV:** nunca rola, mantém a última tela se o servidor cair, sem CDN nem internet, **título de demanda reservada nunca sai do servidor**, **painéis só com gráficos e porcentagens**, **banco de horas nunca**. Agora também: **anexos, notas pessoais e compromissos particulares nunca vão para a TV** (nem nome de arquivo, nem contagem), com teste que rastreia o SQL do `/api/tv`, como o das horas.
 4. **Dependência nova só com justificativa** em `docs/decisoes.md` e sem compilar. **Este plano não precisa de nenhuma** (PDF pelo próprio Edge, feriados calculados em Python puro, arquivos com a biblioteca padrão).
 5. **Testes primeiro (pytest)** para regra de negócio, permissões, migrações e o que a TV recebe.
-6. **Português do Brasil**, e o repositório é público: **nunca nomes reais** em código, testes, docs, commits ou PRs (dados fictícios: "Kayo", "Bianca", "Ana Souza"...).
+6. **Português do Brasil**, e o repositório é público: **nunca nomes reais** em código, testes, docs, commits ou PRs (dados fictícios nos exemplos e testes).
 7. **Uma fase por vez, um branch e um PR por fase**, terminando com testes passando, docs atualizadas (`roadmap.md`, `arquitetura.md`, `decisoes.md`, `limitacoes.md`, `seguranca-e-dados.md` e o README quando mudar o uso) e um **roteiro de teste manual** em `docs/roteiros/fase-N-*.md`.
-8. **Branch por fase** com o nome `hub/v3-faseN-nome`, autor dos commits o Kayo.
-9. **Perguntas em aberto:** cada fase começa conferindo as respostas do Kayo. Sem resposta, vale o **padrão sugerido** (marcado "Padrão:"), anotado em `decisoes.md` como "Em aberto (o Kayo confirma)".
+8. **Branch por fase** com o nome `hub/v3-faseN-nome`, commits no meu nome.
+9. **Perguntas em aberto:** cada fase começa conferindo as minhas respostas. Sem resposta, vale o **padrão sugerido** (marcado "Padrão:"), anotado em `decisoes.md` como "Em aberto".
 10. **Versão:** cada fase sobe a versão menor (`1.2.0`, `1.3.0`...) em `pyproject.toml` e `hub/__init__.py`, para a TV recarregar CSS e JS novos.
 
 ## Ordem das fases
@@ -42,7 +42,7 @@ A numeração continua a da v2 (os roteiros já vão até a fase 9).
 | 14 | **Modos da TV** (Início de mês, Fim de mês e outros) e criar modos | 10 | Usa a pausa, a Agenda e os feriados |
 | 15 | **Exportar uma tela da TV em PDF** | nenhuma | Fica por último para já cobrir todas as telas, inclusive a Agenda |
 
-O Kayo pode trocar a ordem: as fases 10, 14 e 15 só mexem na TV; 11, 12 e 13 só no app (a 13 traz uma tela nova). A única dependência dura é **12 depois da 11** (anexos).
+Posso trocar a ordem: as fases 10, 14 e 15 só mexem na TV; 11, 12 e 13 só no app (a 13 traz uma tela nova). A única dependência dura é **12 depois da 11** (anexos).
 
 **Fase 0 (antes da 10, no mesmo PR da fase 10):** copiar este plano para `docs/plano-v3.md` (sem nomes reais) e acrescentar as fases 10 a 15 em `docs/roadmap.md` como "Planejada".
 
@@ -288,7 +288,7 @@ O pedido é curto, então o plano propõe um calendário que **junta o que o Hub
 - **Repetição** simples: não repete, toda semana, todo mês, todo ano.
 - **Tela Agenda na TV:** hoje e os próximos dias úteis, com os compromissos da equipe, feriados e quem está ausente. Sem descrição, sem compromissos particulares, reservado mascarado. Sai da rotação quando não há nada.
 
-### O que os feriados mudam (se o Kayo aprovar, pergunta 13.3)
+### O que os feriados mudam (se eu aprovar, pergunta 13.3)
 
 - **Painéis:** a meta do dia e o "esperado até hoje" deixam de contar o feriado como dia de venda.
 - **Rotinas:** não aparecem em feriado (cada rotina pode marcar "roda também em feriado").
@@ -349,7 +349,7 @@ O nome `events_cal` evita confusão com a tabela `events`, que já é o históri
 
 ### Riscos
 
-- **Mudança no cálculo dos painéis:** a meta do dia muda nos meses com feriado. Precisa do sim do Kayo e do gestor, e o roteiro compara com o Excel.
+- **Mudança no cálculo dos painéis:** a meta do dia muda nos meses com feriado. Precisa do meu sim e do gestor, e o roteiro compara com o Excel.
 - **Dados pessoais:** motivo de ausência (ex.: médico) é sensível; por isso é opcional e nunca vai para a TV.
 - **Repetição:** só quatro tipos simples, para não virar um Outlook.
 
@@ -528,9 +528,9 @@ Migração copia as configurações atuais para o Padrão; cada regra (inclusive
 3. Fazer o roteiro de teste manual da fase (`docs/roteiros/fase-N-*.md`).
 4. Apagar o branch da fase no GitHub (página de branches).
 
-## Resumo das perguntas para o Kayo
+## Resumo das perguntas em aberto
 
-Responda só o que quiser mudar; o resto segue o padrão.
+Respondo só o que quiser mudar; o resto segue o padrão.
 
 | # | Pergunta | Padrão sugerido |
 |---|---|---|

@@ -115,7 +115,7 @@ Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e u
 .venv\Scripts\python -m pytest
 ```
 
-Python 3.12+ · FastAPI · Jinja2 · SQLite (WAL) · JavaScript puro na TV · pytest. O design e o plano de construção estão em [docs/superpowers](docs/superpowers).
+Python 3.12+ · FastAPI · Jinja2 · SQLite (WAL) · JavaScript puro na TV · pytest. O design e o plano de construção da v1 estão em [docs/v1-design.md](docs/v1-design.md) e [docs/v1-plano.md](docs/v1-plano.md).
 
 Projeto irmão: [Pombo](https://github.com/fishman2004/pombo), que envia os relatórios por e-mail e WhatsApp. O Hub lê o histórico dele para a tela Envios do dia ([como](docs/arquitetura.md#envios-do-pombo-fase-9)).
 

@@ -38,7 +38,7 @@ Dá para fazer isto a qualquer hora, inclusive para conferir o som depois de mex
    - Atualização de positivações no grupo de gestão comercial: seg a sex, 17:00, liberada depois da transferência das 16:50;
    - Comparativo de rotas no grupo de gestão comercial: ter e qui, 10:00.
 7. Clique de novo em **Criar rotinas sugeridas**: "As rotinas sugeridas já existem" (não duplica).
-8. Em cada uma, clique em **Editar** e escolha o **responsável** de verdade. Confira os padrões [em aberto](../decisoes.md#em-aberto-o-kayo-confirma) (dias da PHD, horário do comparativo) e ajuste se precisar.
+8. Em cada uma, clique em **Editar** e escolha o **responsável** de verdade. Confira os padrões [em aberto](../decisoes.md#em-aberto-rotinas) (dias da PHD, horário do comparativo) e ajuste se precisar.
 
 ## Rotina de teste: o cartão aparece no horário
 9. No formulário **Nova rotina**: nome "Teste do Hub", **Aparece às** daqui a 2 minutos, **Prazo** daqui a 4 minutos, o dia de hoje marcado, pastas **B** e **C**. Salve.

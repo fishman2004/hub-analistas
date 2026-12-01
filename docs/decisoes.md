@@ -32,7 +32,7 @@ Para gestor e banco de horas, escolher o nome não basta. Um PIN curto é rápid
 
 - **Sessão até a meia-noite:** cobre o dia de trabalho sem pedir o PIN a cada página, e ninguém fica logado no PC de outra pessoa de um dia para o outro.
 - **Esqueceu o PIN:** um administrador apaga o PIN (não vê nem define), e a pessoa cria outro no próximo acesso.
-- **Primeiro administrador:** o código não pode trazer nomes reais (o repositório é público). Por isso, enquanto não há administrador, quem cria o primeiro PIN vira administrador. Na atualização, o Kayo entra primeiro e depois marca o gestor.
+- **Primeiro administrador:** o código não pode trazer nomes reais (o repositório é público). Por isso, enquanto não há administrador, quem cria o primeiro PIN vira administrador. Na atualização, eu entro primeiro e depois marco o gestor.
 - **Sempre um administrador:** o Hub recusa tirar a marcação ou desativar o último, para ninguém ficar sem conseguir gerenciar.
 - **Risco aceito:** até cada pessoa criar o próprio PIN, outra pessoa poderia criá-lo no lugar dela. O roteiro da fase pede que todos criem o PIN no primeiro dia; se acontecer, o administrador redefine.
 
@@ -42,7 +42,7 @@ O `PRAGMA user_version` guarda qual foi a última mudança aplicada. Ao iniciar,
 
 ## Quem vê o título de uma demanda reservada (fase 3)
 
-Decisão do Kayo: veem o título **o gestor, os administradores, o dono da demanda e quem a criou** (inclusive quando alguém cria uma demanda reservada para outra pessoa). Para todos os outros, o app mostra a demanda como a TV mostra: "Demanda reservada", a cor e as iniciais do dono e o prazo, sem link e sem botões. Abrir, mover ou excluir pelo endereço direto também é recusado. Na v1, qualquer analista via tudo no app.
+Decidi assim: veem o título **o gestor, os administradores, o dono da demanda e quem a criou** (inclusive quando alguém cria uma demanda reservada para outra pessoa). Para todos os outros, o app mostra a demanda como a TV mostra: "Demanda reservada", a cor e as iniciais do dono e o prazo, sem link e sem botões. Abrir, mover ou excluir pelo endereço direto também é recusado. Na v1, qualquer analista via tudo no app.
 
 Para saber quem criou, a migração 2 acrescenta `created_by` às demandas e preenche as antigas a partir do histórico (o evento "demanda_criada" já guardava quem fez).
 
@@ -58,13 +58,13 @@ A rotação acontece no JavaScript da TV, sem recarregar a página: o servidor s
 
 **Primeira tela extra: Prazos da semana.** Para a rotação ser útil já nesta fase (e provar que uma tela "pluga" sem mexer nas outras), entrou uma tela com as atrasadas e o que vence hoje, amanhã e nos próximos dias. Ela usa os mesmos dados públicos do Quadro (reservada continua mascarada) e só aparece quando há prazo na semana.
 
-## Paginação das colunas em vez de "+ N" (fase 4, ideia do Kayo)
+## Paginação das colunas em vez de "+ N" (fase 4, ideia minha)
 
 Com muitas demandas, "+ N demandas" escondia justamente o que a sala precisava ver. Agora cada coluna do Quadro se divide em páginas que cabem na tela e passa de uma para outra com um fade (padrão 10 s por página, configurável). O número da página aparece no título da coluna ("2/3"). Ao voltar para o Quadro na rotação, as colunas recomeçam da primeira página. A TV continua sem rolar.
 
 ## Painéis de dados: o Hub calcula, a TV só recebe porcentagens (fase 5)
 
-O plano dizia "o Hub não calcula, só exibe". Na hora de fazer, o Kayo pediu o contrário: guardar as planilhas que o time já usa (metas por pasta e por fornecedor, fornecedores, produtos foco e a 8081 de vendas) numa pasta própria e deixar o Hub montar o painel que hoje é feito no Excel. Assim ninguém precisa preparar um arquivo extra só para a TV. As regras do cálculo estão em [paineis.md](paineis.md), num arquivo só do código (`hub/paineis.py`).
+O plano dizia "o Hub não calcula, só exibe". Na hora de fazer, mudei de ideia: guardar as planilhas que o time já usa (metas por pasta e por fornecedor, fornecedores, produtos foco e a 8081 de vendas) numa pasta própria e deixar o Hub montar o painel que hoje é feito no Excel. Assim ninguém precisa preparar um arquivo extra só para a TV. As regras do cálculo estão em [paineis.md](paineis.md), num arquivo só do código (`hub/paineis.py`).
 
 **Cores das pastas** seguem o padrão da empresa (a cor da marca mais forte de cada pasta) e aparecem só na letra da pasta. As barras continuam com as cores de faixa (verde a vermelho), para a cor da pasta nunca ser confundida com o resultado.
 
@@ -84,7 +84,7 @@ As planilhas de metas, fornecedores e produtos foco são `.xlsx`. Pedir ao time 
 
 ## Banco de horas: saldo calculado, só a pessoa e o gestor (fase 6)
 
-Pedido do Kayo: o RH envia o saldo atual de cada um, o gestor importa, e daí em diante cada analista lança a entrada e a saída do dia pelo comprovante do ponto. **Não substitui o RH**: serve para cada um saber se está com horas extras ou negativas.
+A ideia: o RH envia o saldo atual de cada um, o gestor importa, e daí em diante cada analista lança a entrada e a saída do dia pelo comprovante do ponto. **Não substitui o RH**: serve para cada um saber se está com horas extras ou negativas.
 
 - **O saldo não é guardado, é calculado:** saldo base + a diferença de cada dia lançado depois da data do saldo base. Corrigir um dia, mudar a jornada ou importar um saldo novo do RH recalcula tudo sem "acertos" manuais. Os dias até a data do saldo base não podem ser lançados (já estão no saldo do RH).
 - **Jornada = horário inteiro, com o almoço dentro:** a equipe não bate ponto no almoço, então a jornada padrão é das 8h às 18h (10:00) de segunda a sexta. A diferença do dia é (saída − entrada) − jornada. O gestor muda a jornada (e pode dar jornada ao sábado) na página da equipe.
@@ -105,7 +105,7 @@ Segue a regra da v1. Uma rotina não cria nada sozinha: toda vez que o quadro é
 - **Só o gestor e os administradores** cadastram e mudam rotinas, como na visão do gestor. Todo mundo vê a lista. Cada mudança vai para o histórico.
 - Mudança no banco: migração 5 (tabelas `routines` e `routine_folders`, e `routine_id`/`routine_day` nas demandas). O número 4 é da fase 6 (banco de horas), feita em paralelo.
 
-**Prazo (pedido do Kayo):** cada rotina pode ter um "até HH:MM". O cartão aparece no horário da rotina e, se não estiver concluído depois do prazo, fica atrasado como qualquer demanda atrasada (borda vermelha, entra no aviso "N demandas atrasadas" da TV e no filtro de atrasadas do gestor). No dia seguinte, um cartão que virou demanda e ficou aberto continua atrasado pela data.
+**Prazo:** cada rotina pode ter um "até HH:MM". O cartão aparece no horário da rotina e, se não estiver concluído depois do prazo, fica atrasado como qualquer demanda atrasada (borda vermelha, entra no aviso "N demandas atrasadas" da TV e no filtro de atrasadas do gestor). No dia seguinte, um cartão que virou demanda e ficou aberto continua atrasado pela data.
 
 **Pastas:** uma rotina pode ter pastas que marcam (as transferências usam B, C e F). Cada pasta marca a sua no app; a primeira marcada leva o cartão para Fazendo, com todas marcadas ele vai sozinho para Concluído hoje e desmarcar uma reabre em Fazendo. Enquanto falta pasta, o botão Concluir não aparece e o servidor recusa concluir à mão, para "liberada depois de" significar "todas as pastas marcaram".
 
@@ -113,17 +113,17 @@ Segue a regra da v1. Uma rotina não cria nada sozinha: toda vez que o quadro é
 
 **Aviso sonoro na TV:** o `/api/tv` manda as rotinas de hoje com o horário. A TV toca o som uma vez quando o horário chega e mostra uma faixa por cima de qualquer tela por 20 segundos. As rotinas já tocadas ficam guardadas no navegador (memória e `localStorage`), então recarregar a página não toca de novo; se a TV ligar mais de 10 minutos depois do horário, ela não toca atrasado. O som (`static/aviso.wav`, ~60 KB, três notas de sino) é gerado por `tools/gerar_som.py` só com a biblioteca padrão: nenhuma dependência nova e nada baixado da internet.
 
-**Ver e testar o aviso (1.1.0, pedido do Kayo):** o aviso só acontecia na TV, então no app não dava para saber se havia algum programado nem testar sem criar uma rotina de mentira. A página **Rotinas** ganhou o quadro **Avisos de hoje na TV** (os mesmos avisos que o `/api/tv` manda, com o que já passou e o próximo) e o botão **Testar aviso na TV agora**, só para o gestor e os administradores, porque o som toca para a sala toda. O botão grava o horário do clique na tabela `settings` (sem migração) e, por 2 minutos, o `/api/tv` manda também um aviso "Teste do aviso" com aquele horário; a TV toca na próxima busca, em até 5 s, pelo mesmo caminho dos avisos de verdade. A chave do teste termina com a data, como as das rotinas, então recarregar a TV não toca de novo. O clique fica no histórico.
+**Ver e testar o aviso (1.1.0):** o aviso só acontecia na TV, então no app não dava para saber se havia algum programado nem testar sem criar uma rotina de mentira. A página **Rotinas** ganhou o quadro **Avisos de hoje na TV** (os mesmos avisos que o `/api/tv` manda, com o que já passou e o próximo) e o botão **Testar aviso na TV agora**, só para o gestor e os administradores, porque o som toca para a sala toda. O botão grava o horário do clique na tabela `settings` (sem migração) e, por 2 minutos, o `/api/tv` manda também um aviso "Teste do aviso" com aquele horário; a TV toca na próxima busca, em até 5 s, pelo mesmo caminho dos avisos de verdade. A chave do teste termina com a data, como as das rotinas, então recarregar a TV não toca de novo. O clique fica no histórico.
 
 **Som sem clique:** navegadores bloqueiam som de página que ninguém clicou, e na TV ninguém clica. O Hub abre o Edge com `--autoplay-policy=no-user-gesture-required`, que não precisa de administrador. Se o Edge já estava aberto antes (o Edge costuma ficar rodando em segundo plano), essa opção pode não valer; aí basta liberar o site uma vez em `edge://settings/content/mediaAutoplay` (passo a passo no [roteiro](roteiros/fase-7-rotinas.md#som-na-tv)). Se o som estiver bloqueado, a faixa aparece igual, com o aviso "Som bloqueado pelo navegador".
 
 **Reservada:** rotina não tem a opção reservada no cadastro. Se alguém marcar o cartão de hoje como reservado, a TV recebe só "Demanda reservada" (sem horário, pastas nem espera) e o aviso sonoro daquela rotina não vai para a TV.
 
-### Em aberto (o Kayo confirma)
+### Em aberto (rotinas)
 
-Padrões escolhidos sem resposta do Kayo; todos mudam pela página Rotinas ou com um ajuste pequeno no código:
+Padrões que escolhi e ainda posso trocar; todos mudam pela página Rotinas ou com um ajuste pequeno no código:
 
-1. **PHD só de segunda a sexta.** O Kayo disse "diária"; se for também no sábado, é marcar "sáb" na rotina.
+1. **PHD só de segunda a sexta.** Ela é diária; se for também no sábado, é marcar "sáb" na rotina.
 2. **Comparativo de rotas às 10:00** nas terças e quintas: o horário não foi informado.
 3. **Responsável das rotinas sugeridas** é quem clica em "Criar rotinas sugeridas". Trocar em Editar para o responsável de verdade de cada uma.
 4. **Qualquer pessoa marca qualquer pasta** (o Hub não sabe de quem é cada pasta). O histórico guarda quem marcou. Se cada um só puder marcar a própria pasta, é preciso cadastrar a pasta de cada pessoa.
@@ -135,17 +135,17 @@ Padrões escolhidos sem resposta do Kayo; todos mudam pela página Rotinas ou co
 
 Uma lista por mês, guardada pelo mês da data (`2026-10`). Nada é agendado: no dia 1º a lista nova começa vazia e a do mês anterior fica só para consulta (dá para abrir pelos links no topo da página, sem botões). Assim o histórico de cada mês continua igual ao que foi.
 
-- **Lista padrão do Kayo**, criada com um clique em "Criar lista padrão do mês": lançar a meta no sistema e confirmar o recebimento da meta com o gerente (sem prazo), entregar as comissões (até o dia 10) e entregar as campanhas (até o dia 15). O botão só aparece com o mês vazio, e o servidor confere de novo antes de criar: dois cliques (ou dois PCs) não criam duas listas. Qualquer outro item entra pelo "Acrescentar item", com pasta e prazo opcionais.
+- **A minha lista padrão**, criada com um clique em "Criar lista padrão do mês": lançar a meta no sistema e confirmar o recebimento da meta com o gerente (sem prazo), entregar as comissões (até o dia 10) e entregar as campanhas (até o dia 15). O botão só aparece com o mês vazio, e o servidor confere de novo antes de criar: dois cliques (ou dois PCs) não criam duas listas. Qualquer outro item entra pelo "Acrescentar item", com pasta e prazo opcionais.
 - **Prazo é um dia do mês** ("até dia 10"). No dia 10 ainda está no prazo; a partir do dia 11, se continuar em aberto, aparece como **atrasada**, no app e na TV (com o mesmo destaque vermelho das demandas atrasadas do Quadro). Como "Concluído hoje", isso é calculado na hora, não agendado.
-- **Qualquer pessoa marca como feita** (confirmado pelo Kayo: não há dono por item) e qualquer pessoa desfaz. Fica guardado quem fez e quando, e tudo vai para o histórico. Se dois PCs marcam ao mesmo tempo, vale quem marcou primeiro.
+- **Qualquer pessoa marca como feita** (não há dono por item) e qualquer pessoa desfaz. Fica guardado quem fez e quando, e tudo vai para o histórico. Se dois PCs marcam ao mesmo tempo, vale quem marcou primeiro.
 - **Remover:** quem acrescentou o item ou um administrador. O item não é apagado do banco (só marcado), como as demandas.
 - **Na TV**, a tela "Prioridades do mês" (15 s, mudável em Configurações) mostra o mês, "N de M feitas" com uma barra, e a lista: atrasadas primeiro, depois as outras em aberto, em destaque, e por fim as feitas, apagadas, com o check e as iniciais de quem fez na cor da pessoa. A letra da pasta usa as cores das pastas dos painéis. Quando tudo estiver feito (ou o mês não tiver lista), a tela sai da rotação sozinha. O servidor manda só o que a tela desenha: nada de nomes, horários ou quem criou.
 - **Sem editar o texto** de um item: para corrigir, remova e acrescente de novo. Fica mais simples e o histórico mostra as duas coisas.
 - Com mais uma tela, os nomes no indicador da rotação não cabiam lado a lado numa TV de 1366 px e se sobrepunham. Agora os nomes das outras telas encurtam com "…" e o da tela no ar fica inteiro. No app, o menu ganhou o link Prioridades e ficou um pouco mais justo para continuar numa linha só.
 
-### Em aberto (confirmar com o Kayo)
+### Em aberto (prioridades)
 
-Escolhas padrão desta fase, fáceis de mudar se ele preferir outra coisa:
+Escolhas padrão desta fase, fáceis de mudar se eu preferir outra coisa:
 
 1. **O que ficou em aberto no mês passado não passa para o mês novo.** Hoje a lista do mês anterior só fica para consulta. Alternativa: levar os pendentes para o mês novo ao criar a lista.
 2. **A lista padrão é criada por um clique**, não sozinha no dia 1º. Alternativa: aparecer sozinha no primeiro dia útil, como as rotinas da fase 7.
@@ -185,11 +185,11 @@ Pedido do gestor: pausar a TV numa tela para analisar algo, tanto na própria TV
 
 **Sem lugar a mais no topo:** com a TV pausada, o selo "⏸ Pausada" ocupa o lugar do indicador da rotação, que não teria o que mostrar.
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 10.1 a 10.4 do [plano da v3](plano-v3.md)): 15 minutos, um clique, qualquer pessoa com PIN e aviso sonoro tocando com a TV pausada.
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 10.1 a 10.4 do [plano da v3](plano-v3.md)): 15 minutos, um clique, qualquer pessoa com PIN e aviso sonoro tocando com a TV pausada.
 
 ## Demandas com detalhes e anexos (fase 11)
 
-Pedido do gestor: anexar arquivos (Excel, PDF) às demandas, para o responsável (inclusive quem criou) mexer depois. Editar a demanda já existia; faltavam a **descrição** (o Kayo pediu depois: para pedidos extensos, quem vê clica no cartão e lê) e os **arquivos**. No banco o campo continua `details`; na tela, "Descrição", e o cartão do quadro abre o texto com um clique (📝).
+Pedido do gestor: anexar arquivos (Excel, PDF) às demandas, para o responsável (inclusive quem criou) mexer depois. Editar a demanda já existia; faltavam a **descrição** (entrou depois: para pedidos extensos, quem vê clica no cartão e lê) e os **arquivos**. No banco o campo continua `details`; na tela, "Descrição", e o cartão do quadro abre o texto com um clique (📝).
 
 - **"Mexer depois" num arquivo** é baixar, editar no Excel e usar **Enviar nova versão**. O Hub não edita planilha no navegador (precisaria de um programa a mais e de internet). A versão de antes continua guardada e baixável em "versões anteriores", então ninguém perde o arquivo anterior.
 - **Arquivo fora do banco e fora do repositório:** na pasta Anexos, com nome aleatório. O banco continua pequeno (a cópia diária segue rápida) e nenhum nome de arquivo estranho (`..\`, acento, nome repetido) chega ao disco.
@@ -201,7 +201,7 @@ Pedido do gestor: anexar arquivos (Excel, PDF) às demandas, para o responsável
 - **Ao concluir pelo quadro**, aparece "Anexar o arquivo final?" (opcional), com o link para a demanda.
 - **Na TV, nada muda:** nem os detalhes nem o 📎. Um teste rastreia o SQL do `/api/tv` e confere que a tabela `attachments` nunca é lida.
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 11.1 a 11.6 do [plano da v3](plano-v3.md)).
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 11.1 a 11.6 do [plano da v3](plano-v3.md)).
 
 ## Bloco de notas pessoal (fase 12)
 
@@ -217,7 +217,7 @@ Pedido do gestor: um bloco de notas pessoal que também guarde arquivos.
 - **Quem saiu da equipe:** as notas ficam guardadas e ninguém vê. Na página Pessoas, o administrador vê só quantas notas uma pessoa desativada deixou e pode apagá-las de vez, sem abrir nenhuma.
 - **Privacidade de verdade tem limite:** o banco e a pasta Anexos não são cifrados. A página avisa para não guardar senhas.
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 12.1 a 12.4 do [plano da v3](plano-v3.md)): só pessoais, ninguém mais vê, notas de quem saiu ficam guardadas e os mesmos limites dos anexos.
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 12.1 a 12.4 do [plano da v3](plano-v3.md)): só pessoais, ninguém mais vê, notas de quem saiu ficam guardadas e os mesmos limites dos anexos.
 
 ## Calendário (fase 13)
 
@@ -232,7 +232,7 @@ Pedido do gestor: "calendário". O Hub já sabia muita coisa com data (prazos, p
 - **Na TV:** a tela **Agenda** (hoje e os próximos dias úteis) com compromissos da equipe, feriados e quem está ausente, sem descrição nem local; sai da rotação quando não há nada. Na faixa de presença, quem está ausente aparece como "Ausente até dd/mm", nunca o motivo; se a pessoa marcar presença no dia, vale a presença.
 - **Sem Outlook:** o calendário é só do Hub (exportar `.ics` fica como ideia futura). Aniversários não entram sozinhos (dado pessoal); dá para criar como compromisso anual.
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 13.1 a 13.5 do [plano da v3](plano-v3.md)).
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 13.1 a 13.5 do [plano da v3](plano-v3.md)).
 
 ## Modos da TV (fase 14)
 
@@ -247,7 +247,7 @@ Pedido do gestor: um "modo" para dias como Início de mês (mais demandas que n�
 - **Títulos escondidos de verdade:** no modo Visita, o servidor nem manda os títulos (como na demanda reservada); não é só a tela que esconde.
 - **Ninguém fica perdido:** o nome do modo aparece discreto no topo da TV, e a página TV da sala diz qual modo vale e por quê ("automático (nos 5 últimos dias úteis do mês)" ou "escolhido por Ana até 18:00").
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 14.1 a 14.6 do [plano da v3](plano-v3.md)).
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 14.1 a 14.6 do [plano da v3](plano-v3.md)).
 
 ## Exportar a TV em PDF (fase 15)
 
@@ -261,26 +261,26 @@ Pedido do gestor: exportar uma das telas da TV em PDF, para mandar a alguém.
 - **Quem pode:** qualquer pessoa com PIN, e fica no histórico (quem exportou qual tela e quando), porque o PDF sai da sala.
 - **Sem imagem PNG** nesta fase: o PDF abre no celular.
 
-Escolhas padrão aprovadas pelo Kayo (21/10/2026, perguntas 15.1 a 15.4 do [plano da v3](plano-v3.md)).
+Escolhas padrão que aprovei em 21/10/2026 (perguntas 15.1 a 15.4 do [plano da v3](plano-v3.md)).
 
 ## Prioridades por pasta e o papel Assistente (fase 16)
 
-Pedido do Kayo: cada pessoa confirma que fez as prioridades do mês **nas suas pastas**, e a lista mostra quem de cada pasta já fez. E um papel novo, **Assistente**, para os jovens aprendizes de meio período, que pegam demandas mais simples, sem responsabilidade direta por uma pasta, e não fazem as prioridades.
+A ideia: cada pessoa confirma que fez as prioridades do mês **nas suas pastas**, e a lista mostra quem de cada pasta já fez. E um papel novo, **Assistente**, para os jovens aprendizes de meio período, que pegam demandas mais simples, sem responsabilidade direta por uma pasta, e não fazem as prioridades.
 
 - **Cada pessoa é ligada às suas pastas** na página **Pessoas** (só administrador). Uma pessoa pode ter várias pastas, e uma pasta pode ter mais de uma pessoa: aí **qualquer uma delas** marca pela pasta (uma marca por pasta). O Canal Farma é a pasta G.
 - **Quais pastas cada item pede:** as pastas que têm alguém ligado. Item com pasta escolhida pede só aquela pasta. O item fica feito quando todas as pastas concluíram, e a TV continua até tudo estar feito.
-- **Mostra a pasta, não a pessoa** (pedido do Kayo): cada item mostra quais pastas já concluíram e quais faltam. Quem marcou e quando fica no histórico e na dica do mouse.
-- **Quem tem mais de uma pasta escolhe qual concluiu** (pedido do Kayo): um botão por pasta, sem "marcar todas". Quem tem uma pasta só usa "Marcar como feita". O **gestor e os administradores** marcam (e desfazem) qualquer pasta, para cobrir uma falta ou férias.
-- **Metas do mês com etapas, à parte** (pedido do Kayo): 1. enviar o arquivo ao gerente; 2. o gerente fazendo ajustes com a supervisão; 3. o gerente devolve a planilha; 4. upload no sistema (375, 353 e 399). Fica em cima da lista, numa tabela de comparação: etapas nas linhas, pastas nas colunas, ✓ ou ✕ em cada uma, e a coluna da pasta que concluiu todas as etapas fica destacada (página e TV). O analista da pasta marca também as etapas do gerente (o gerente não usa o Hub). As etapas podem ser marcadas em qualquer ordem. A lista padrão do mês passou a ter "Metas do mês" no lugar de "Lançar a meta no sistema" e "Confirmar o recebimento da meta com o gerente"; qualquer item novo também pode ter etapas (uma por linha).
+- **Mostra a pasta, não a pessoa:** cada item mostra quais pastas já concluíram e quais faltam. Quem marcou e quando fica no histórico e na dica do mouse.
+- **Quem tem mais de uma pasta escolhe qual concluiu:** um botão por pasta, sem "marcar todas". Quem tem uma pasta só usa "Marcar como feita". O **gestor e os administradores** marcam (e desfazem) qualquer pasta, para cobrir uma falta ou férias.
+- **Metas do mês com etapas, à parte:** 1. enviar o arquivo ao gerente; 2. o gerente fazendo ajustes com a supervisão; 3. o gerente devolve a planilha; 4. upload no sistema (375, 353 e 399). Fica em cima da lista, numa tabela de comparação: etapas nas linhas, pastas nas colunas, ✓ ou ✕ em cada uma, e a coluna da pasta que concluiu todas as etapas fica destacada (página e TV). O analista da pasta marca também as etapas do gerente (o gerente não usa o Hub). As etapas podem ser marcadas em qualquer ordem. A lista padrão do mês passou a ter "Metas do mês" no lugar de "Lançar a meta no sistema" e "Confirmar o recebimento da meta com o gerente"; qualquer item novo também pode ter etapas (uma por linha).
 - **Enquanto ninguém estiver ligado a uma pasta,** a lista funciona como antes (uma marcação para o item todo), para a atualização não mudar nada até o administrador escolher as pastas. Um item marcado antes da mudança continua feito para todas as pastas.
 - **Na TV:** cada item mostra as letras das pastas; a que concluiu fica acesa com um ✓, a que falta fica apagada e tracejada (em vermelho, se atrasada). As Metas do mês aparecem como a tabela, sempre no topo.
 - **Assistente:** sem pasta e fora das prioridades (vê a lista, mas não cria, marca nem remove). Pode ser responsável por demandas e por rotinas, aparece na presença da TV e usa o banco de horas com a **jornada dos assistentes** (padrão 6h de segunda a sexta, sábado sem jornada; o gestor muda no Banco de horas da equipe). Não vê a visão do gestor.
 
-Escolhas padrão, o Kayo confirma (21/10/2026): jornada do assistente (6h), assistente responsável por rotinas, gestor/administradores cobrindo qualquer pasta, etapas em qualquer ordem e o upload (375, 353 e 399) como uma etapa só.
+Escolhas padrão (21/10/2026), ainda posso trocar: jornada do assistente (6h), assistente responsável por rotinas, gestor/administradores cobrindo qualquer pasta, etapas em qualquer ordem e o upload (375, 353 e 399) como uma etapa só.
 
 ## Entrar pelo nome e pedido de cadastro (fase 17)
 
-Pedido do Kayo (21/10/2026): cada pessoa digita o nome e o PIN para entrar e, se ainda não tiver cadastro, aparece a opção de criar. Escolhas padrão aprovadas por ele:
+21/10/2026: cada pessoa digita o nome e o PIN para entrar e, se ainda não tiver cadastro, aparece a opção de criar. Escolhas padrão que aprovei:
 
 - **Sem a lista de nomes na tela Entrar.** Só o campo do nome, que aceita sem acento e sem maiúscula. É mais rápido no celular e não mostra a equipe para quem só abriu o endereço.
 - **Cadastro novo precisa de aprovação.** Qualquer administrador aprova ou recusa em Pessoas. Sem isso, qualquer um na rede entraria. O PIN é escolhido no pedido (só o resumo vai para o banco), então o administrador nunca fica sabendo dele.
@@ -292,7 +292,7 @@ Pedido do Kayo (21/10/2026): cada pessoa digita o nome e o PIN para entrar e, se
 
 ## Hub no celular, só pela rede da empresa (fase 18)
 
-Ideia que chegou ao Kayo (21/10/2026): uma cópia do Hub feita por outra pessoa abria um túnel público para a internet (um endereço `trycloudflare.com`), protegido por um PIN único da equipe, e avisava o link novo num canal público. Escolha técnica, aprovada pelo Kayo: **não usar túnel**.
+Ideia que chegou até mim (21/10/2026): uma cópia do Hub feita por outra pessoa abria um túnel público para a internet (um endereço `trycloudflare.com`), protegido por um PIN único da equipe, e avisava o link novo num canal público. Escolha técnica: **não usar túnel**.
 
 - **Por que não o túnel:** o Hub ficaria na internet para qualquer um com o link; um PIN único vaza fácil e não dá para tirar o acesso de uma pessoa só; demandas, nomes, banco de horas e porcentagens de metas sairiam da rede da empresa (contra a regra "nada sai da rede"); e o programa do túnel seria baixado e executado sozinho, sem conferência. Quem precisar do Hub fora da empresa deve usar a **VPN da empresa** (pedido para a TI): o celular entra na rede e o Hub continua fechado.
 - **O que foi aproveitado:** a ideia do QR Code para abrir o Hub no celular. O QR Code aqui só leva o endereço da rede e a tela Entrar: **nenhuma chave secreta**, e cada pessoa entra com o próprio nome e PIN (fase 17).
@@ -312,7 +312,7 @@ O calendário de rotinas do gestor não é compromisso (não tem horário) nem r
 - **Feita no dia:** guarda quem marcou primeiro e quando. Dá vida ao zoom da TV, que mostra o que já foi feito e o que falta.
 - **Na TV**, o mês por 40% do tempo da tela (de 3 a 10 s) e depois o zoom: o quadradinho de hoje cresce (um `transform` no mês inteiro, leve para o PC da sala) e a lista do dia aparece por cima. No mês, o que não cabe num dia vira "+ N". As marcas do MSL do modelo ficaram fora do repositório público.
 
-### Confirmado pelo Kayo (22/10/2026)
+### Confirmado (22/10/2026)
 
 - Cadastram o gestor e os administradores; qualquer pessoa marca feita, só no dia de hoje. Para o que não deu, há a **justificativa** (fase 23), que vale também para os dias que passaram.
 - Dia fixo que cai no fim de semana ou feriado vai para o próximo dia útil.
@@ -329,7 +329,7 @@ A trilha do modelo do gestor é a semana de cada analista em blocos de horário.
 - **Histórico justo:** um bloco só conta a partir do dia em que foi criado, e o dia de ausência (Calendário) e o feriado não contam como "sem marcar".
 - **Na TV**, o eixo vai da primeira à última hora das trilhas do dia, com o tempo de verdade (um bloco de 1 h é mais largo que um de 30 min). Ao aparecer, uma luz varre cada trilha do começo do dia até agora, acendendo os blocos no caminho; depois fica só o ponto de luz do agora. Quatro analistas por página, com fade. Os ícones são um SVG local, sem internet.
 
-### Confirmado pelo Kayo (22/10/2026)
+### Confirmado (22/10/2026)
 
 - A própria pessoa, o gestor e os administradores montam e marcam; colegas não.
 - Marcar só vale para o dia de hoje; feito no horário fica verde, feito depois fica âmbar e não feito fica vermelho. O bloco vermelho ou âmbar pode ganhar uma **justificativa** (fase 23).
@@ -346,7 +346,7 @@ A trilha do modelo do gestor é a semana de cada analista em blocos de horário.
 - **Na TV, a comemoração aparece uma vez:** quando a demanda chega em "Concluído hoje", a coluna vai para a página dela e o cartão brilha com um ✓ na próxima vez que o Quadro está na tela.
 - **Menu:** Quadro e Trilha ficam à mão (o dia a dia de todo mundo); o resto em 5 grupos. O pedido de cadastro esperando aparece também no grupo Gestão, que fica fechado.
 
-### Confirmado pelo Kayo (22/10/2026)
+### Confirmado (22/10/2026)
 
 - Movimentos de 0,2 a 0,8 s (o zoom do calendário e a luz da trilha são mais longos) e nenhum com "menos movimento".
 - Os grupos do menu (Dia a dia: Demandas, Notas, Histórico; Planejamento: Rotinas, Prioridades, Calendário; Dados: Painéis, Banco de horas, Envios; TV e celular; Gestão).
@@ -354,7 +354,7 @@ A trilha do modelo do gestor é a semana de cada analista em blocos de horário.
 
 ## Base 8081 automática do Google Drive (fase 22)
 
-Pedido do Kayo (22/10/2026): o gestor fez uma automação no Google Sheets que salva a 8081 no Google Drive com frequência, e o Hub deve pegar esse arquivo sozinho. Escolhas técnicas:
+22/10/2026: o gestor fez uma automação no Google Sheets que salva a 8081 no Google Drive com frequência, e o Hub deve pegar esse arquivo sozinho. Escolhas técnicas:
 
 - **Ponte do Apps Script com chave**, em vez do Google Drive para computador (precisa de administrador do Windows para instalar), de um link "qualquer pessoa com o link" (qualquer um que achar o link baixa as vendas) ou da API do Drive com conta de serviço (projeto no Google Cloud, arquivo de credencial e, muitas vezes, bloqueada pela empresa). A ponte roda com a conta que já abre o arquivo; o arquivo continua **Restrito** no Drive.
 - **A chave** tem 43 letras e números aleatórios (`secrets.token_urlsafe`), é gerada pelo Hub e aparece **uma vez** na tela, para colar nas Propriedades do script (nunca no código da ponte nem no GitHub). Fica no `hub.db`, não vai para o `hub.log` nem para as mensagens de erro, e o endereço só pode ser de `script.google.com`, para a chave não ser mandada para outro lugar.
@@ -367,7 +367,7 @@ Pedido do Kayo (22/10/2026): o gestor fez uma automação no Google Sheets que s
 
 ## Justificativas nas rotinas do mês e na trilha (fase 23)
 
-Ao confirmar os padrões da v5, o Kayo aceitou que marcar "feita" só vale no dia de hoje, mas pediu um campo de texto para a justificativa. Ganhou duas tabelas (migração 15), uma para cada lado, com um texto por item e por dia, quem escreveu e quando.
+Ao confirmar os padrões da v5, aceitei que marcar "feita" só vale no dia de hoje, mas faltava um campo de texto para a justificativa. Ganhou duas tabelas (migração 15), uma para cada lado, com um texto por item e por dia, quem escreveu e quando.
 
 - **Rotinas do mês:** qualquer pessoa justifica (como marca feita), no dia de hoje ou num dos **últimos 31 dias** em que a rotina aconteceu. Clicando no número de um dia que passou, o quadro do lado mostra as rotinas daquele dia, sem o botão de feita e com o 💬 Justificar. Na grade do mês, a rotina justificada ganha um 💬 com o texto ao passar o mouse.
 - **Trilha:** justificam os mesmos que marcam (a pessoa, o gestor e os administradores), só no dia de hoje e depois que o bloco começou. Serve para o vermelho (não deu) e para o âmbar (deu depois). O resumo dos 5 dias úteis ganha a coluna **Justificados**. A justificativa de outro dia não aparece na trilha de hoje.
@@ -377,7 +377,7 @@ Ao confirmar os padrões da v5, o Kayo aceitou que marcar "feita" só vale no di
 
 ## Calendário do mês na TV com os compromissos da Agenda (fase 25)
 
-O Kayo cadastrou um compromisso na Agenda e esperava ver na TV o mês inteiro com o zoom no dia, mas a tela do mês só entrava com rotinas do mês cadastradas. Escolha técnica:
+Cadastrei um compromisso na Agenda e esperava ver na TV o mês inteiro com o zoom no dia, mas a tela do mês só entrava com rotinas do mês cadastradas. Escolha técnica:
 
 - A tela do mês (o id continua `rotinas-mes`, para não mexer nos modos já salvos) passa a se chamar **Calendário do mês** e mostra as rotinas do mês e os **compromissos da equipe** da Agenda. As rotinas vêm primeiro, cada uma na cor da categoria; os compromissos vêm depois, em cinza, com a hora.
 - Entra na rotação com alguma rotina do mês **ou** algum compromisso no mês. A conta "X de Y feitas" do dia continua só das rotinas.
@@ -386,7 +386,7 @@ O Kayo cadastrou um compromisso na Agenda e esperava ver na TV o mês inteiro co
 
 ## Vários responsáveis, remover rotina e tirar todos os blocos da trilha (fase 26)
 
-Pedidos do Kayo em 23/10/2026, ao usar as telas Rotinas e Trilha. Escolhas técnicas:
+Ajustes de 23/10/2026, depois de usar as telas Rotinas e Trilha. Escolhas técnicas:
 
 - **Vários responsáveis:** a rotina continua gerando **um cartão só** por dia (senão a mesma tarefa ficaria duplicada e cada um concluiria o seu). O cartão aparece no quadro de **todos** os responsáveis, e qualquer um deles move, marca pastas e conclui. O primeiro (responsável principal) continua sendo o dono do cartão; os outros aparecem como bolinhas a mais no quadro e na TV. Na visão do gestor, o cartão conta para cada responsável.
 - **Remover rotina:** a rotina **não é apagada** (as demandas e o histórico de antes apontam para ela): ela sai da lista, do quadro e da TV, e as outras rotinas param de esperar por ela. Só o gestor e os administradores removem, com confirmação. **Desativar** continua existindo para só pausar. Dá para cadastrar de novo o mesmo nome e horário.
@@ -395,17 +395,17 @@ Pedidos do Kayo em 23/10/2026, ao usar as telas Rotinas e Trilha. Escolhas técn
 
 ## Tema de Natal (fase 27)
 
-Pedido do Kayo em 25/11/2026: "tudo natalino mesmo", com música de fundo, design diferente, sinos nas notificações e um Papai Noel passando na tela. Escolhas técnicas (o Kayo pode pedir para trocar):
+25/11/2026: a ideia era deixar tudo natalino mesmo, com música de fundo, design diferente, sinos nas notificações e um Papai Noel passando na tela. Escolhas técnicas (posso trocar depois):
 
 - **Quando vale:** no **automático**, de 1º de dezembro até 6 de janeiro (Dia de Reis); em **Configurações → Tema de Natal** um administrador liga agora ou desliga de vez. Fica na tabela `settings` (sem migração) e no histórico.
 - **Música só na TV da sala:** é ela que fica ligada o dia todo. Volume padrão 25 (de 0 a 100), ajustável em Configurações; os sinos dos avisos tocam sempre no volume normal e a música baixa enquanto eles tocam. Nos modos sem som (ex.: Reunião na sala) a música para. A TV aberta no PC de alguém ("no meu PC", pré-visualização) não toca. Na própria TV, a tecla **M** liga e desliga até recarregar. O navegador da TV já abre com permissão para tocar som (`--autoplay-policy`, ver `hub/winsys.py`).
 - **No app, som desligado por padrão:** cada pessoa liga **Sons de Natal** no topo (guardado no navegador): a música baixinha e um sininho curto quando aparece um aviso de sucesso. Numa sala com vários PCs, som ligado em todos sem pedir seria barulho.
 - **Áudio sem direitos autorais e sem arquivo:** as melodias são de domínio público (Jingle Bells, 1857; Noite Feliz, 1818; We Wish You a Merry Christmas e Deck the Halls, tradicionais) e o som é gerado no navegador (Web Audio: caixinha de música, baixo, guizos e sino sintetizados), sem baixar nada.
 - **Papai Noel:** desenho próprio em SVG (`static/natal-papai-noel.svg`), nada copiado de sites de GIF. Passa na TV a cada 4 a 7 minutos e no app a cada 6 a 10 minutos, leva uns 12 a 16 segundos para atravessar e não bloqueia cliques. Na TV, com a música ligada, vem com guizos.
-- **Natal preto (pedido do Kayo, 25/11):** a mesma ideia em preto e dourado. No app, o botão **Tema** ganhou **Natal** (vermelho) e **Natal preto**, que cada pessoa escolhe e que valem mesmo fora da época; na época, as opções claro/escuro/automático continuam com o Natal (vermelho). Na TV, **Configurações → Tema de Natal → Versão na TV** (vermelho é o padrão).
-- **Papai Noel configurável e som dos avisos (pedido do Kayo, 25/11):** em Configurações, a caixa **Papai Noel** escolhe onde ele passa (TV e app, só TV, só app ou nenhum), mais ou menos a cada quantos minutos (padrão 6, de 1 a 60, variando 30% para não ficar previsível) e em que altura (sorteada, em cima, no meio, embaixo), com **Passar agora na TV** e **Ver passar aqui**. A caixa **Som dos avisos** escolhe o som das rotinas na TV: automático (padrão: sinos no Natal, o de sempre fora), o de sempre, sinos de Natal, sino de igreja, carrilhão de relógio (Westminster, domínio público), caixinha de música ou guizos de trenó, todos gerados pelo Hub. O som escolhido vale o ano todo; o modo sem som continua calando qualquer um.
+- **Natal preto (25/11):** a mesma ideia em preto e dourado. No app, o botão **Tema** ganhou **Natal** (vermelho) e **Natal preto**, que cada pessoa escolhe e que valem mesmo fora da época; na época, as opções claro/escuro/automático continuam com o Natal (vermelho). Na TV, **Configurações → Tema de Natal → Versão na TV** (vermelho é o padrão).
+- **Papai Noel configurável e som dos avisos (25/11):** em Configurações, a caixa **Papai Noel** escolhe onde ele passa (TV e app, só TV, só app ou nenhum), mais ou menos a cada quantos minutos (padrão 6, de 1 a 60, variando 30% para não ficar previsível) e em que altura (sorteada, em cima, no meio, embaixo), com **Passar agora na TV** e **Ver passar aqui**. A caixa **Som dos avisos** escolhe o som das rotinas na TV: automático (padrão: sinos no Natal, o de sempre fora), o de sempre, sinos de Natal, sino de igreja, carrilhão de relógio (Westminster, domínio público), caixinha de música ou guizos de trenó, todos gerados pelo Hub. O som escolhido vale o ano todo; o modo sem som continua calando qualquer um.
 - **Faixas e uma aba por vez (25/11):** em Configurações, quais músicas tocam (pelo menos uma), a ordem (aleatória, sem repetir até passar por todas, ou na ordem da lista), o silêncio entre elas (padrão 5 s) e o botão **Próxima** ao ouvir. Duas abas do Hub tocando no mesmo PC embolavam as músicas: agora as abas conversam (BroadcastChannel do navegador) e só uma toca; a TV dá a vez para quem clicou em "Ouvir a música aqui" e volta sozinha uns segundos depois. Cada nota é abafada logo depois da seguinte começar, para as notas compridas não ficarem soando por baixo.
-- **Mais faixas (pedido do Kayo, 25/11):** além das 4 em caixinha de música, **Noite Feliz** e **Jingle Bells** em piano suave (mais devagar, com os acordes por baixo) e 3 ambientes compostas pelo próprio Hub: **Pianinho de neve**, **Lareira** (arpejo) e **Sinos ao longe**. Nas ambientes, as notas de cima são sorteadas dentro do acorde, então cada vez sai um pouco diferente. Cada faixa tem o volume acertado para todas soarem parecido.
+- **Mais faixas (25/11):** além das 4 em caixinha de música, **Noite Feliz** e **Jingle Bells** em piano suave (mais devagar, com os acordes por baixo) e 3 ambientes compostas pelo próprio Hub: **Pianinho de neve**, **Lareira** (arpejo) e **Sinos ao longe**. Nas ambientes, as notas de cima são sorteadas dentro do acorde, então cada vez sai um pouco diferente. Cada faixa tem o volume acertado para todas soarem parecido.
 - **Guizos do Papai Noel:** desligados por padrão (com a música tocando, embolavam); quem quiser liga em Configurações → Papai Noel, e eles chegam e vão embora devagar, sem as notas de metal, com a música abaixando um pouco.
-- **Lareira e renas (pedido do Kayo, 1º/12):** o fundo alterna entre a **neve** e uma **lareira** acesa (desenho próprio, com o fogo animado num canvas e a luz quente piscando), pelo relógio, a cada 3 minutos por padrão, então a TV e todos os PCs trocam juntos; dá para deixar só a neve ou só a lareira (Configurações → Fundo). Na TV a lareira fica no meio, embaixo, e os painéis ficam um pouco transparentes enquanto ela aparece (os cartões não, para continuar fácil de ler); no app, ela fica no canto de baixo. Nas passadas, **três renas sozinhas** revezam com o Papai Noel (Configurações → Papai Noel → Quem passa: revezando, só ele ou só as renas). Com "menos movimento", o fogo fica parado.
+- **Lareira e renas (1º/12):** o fundo alterna entre a **neve** e uma **lareira** acesa (desenho próprio, com o fogo animado num canvas e a luz quente piscando), pelo relógio, a cada 3 minutos por padrão, então a TV e todos os PCs trocam juntos; dá para deixar só a neve ou só a lareira (Configurações → Fundo). Na TV a lareira fica no meio, embaixo, e os painéis ficam um pouco transparentes enquanto ela aparece (os cartões não, para continuar fácil de ler); no app, ela fica no canto de baixo. Nas passadas, **três renas sozinhas** revezam com o Papai Noel (Configurações → Papai Noel → Quem passa: revezando, só ele ou só as renas). Com "menos movimento", o fogo fica parado.
 - **Legibilidade:** as cores de status (na sala, reunião, pausa, fora, atrasada) não mudam. A neve cai **atrás** dos cartões. Com "menos movimento" no Windows, a neve fica parada, as luzes não piscam e o Papai Noel não passa. O PDF exportado da TV sai sem o tema.
