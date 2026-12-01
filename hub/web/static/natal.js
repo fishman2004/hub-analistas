@@ -47,6 +47,7 @@
       if (parado) return;
       requestAnimationFrame(quadro);
       if (t - ultimo < 33) return;  // ~30 quadros por segundo: leve para o PC da sala
+      if (raiz.classList.contains("natal-cena-lareira") && t - ultimo < 1000) return;  // escondida: quase parada
       const passo = Math.min((t - ultimo) / 33, 3);
       ultimo = t;
       ctx.clearRect(0, 0, largura, altura);
@@ -87,24 +88,125 @@
 
   let varal = null;
 
+  // ---------- lareira (fase 27, pedido do Kayo em 1º/12) ----------
+  // Uma lareira de tijolos (natal-lareira.svg) com o fogo desenhado num <canvas> no buraco dela e a luz quente
+  // piscando no fundo da tela. Alterna com a neve pelo relógio (todos os PCs e a TV trocam juntos).
+  function criarLareira() {
+    const luz = document.createElement("div");
+    luz.className = "natal-lareira-luz";
+    luz.setAttribute("aria-hidden", "true");
+    const caixa = document.createElement("div");
+    caixa.className = "natal-lareira";
+    caixa.setAttribute("aria-hidden", "true");
+    const img = document.createElement("img");
+    img.src = "/static/natal-lareira.svg";
+    img.alt = "";
+    const fogo = document.createElement("canvas");
+    fogo.className = "natal-fogo";
+    fogo.width = 228;
+    fogo.height = 198;
+    caixa.append(img, fogo);
+    document.body.prepend(luz, caixa);
+    const c = fogo.getContext("2d");
+    const brasas = [];
+    function nova() {
+      const x = 50 + Math.random() * 128;
+      return { x, y: 176 + Math.random() * 8, vx: (114 - x) * 0.004 + (Math.random() - 0.5) * 0.35,
+               vy: -(1.1 + Math.random() * 1.4), r: 16 + Math.random() * 14, vida: 1, gasto: 0.012 + Math.random() * 0.016 };
+    }
+    let ultimo = 0;
+    let parado = false;
+    function quadro(t) {
+      if (parado) return;
+      requestAnimationFrame(quadro);
+      if (t - ultimo < 33) return;
+      const passo = Math.min((t - ultimo) / 33, 3);
+      ultimo = t;
+      if (!raiz.classList.contains("natal-cena-lareira")) return;  // escondida: não gasta o PC
+      desenhar(passo);
+    }
+    function desenhar(passo) {
+      while (brasas.length < 70) brasas.push(nova());
+      c.globalCompositeOperation = "source-over";
+      c.clearRect(0, 0, fogo.width, fogo.height);
+      const base = c.createRadialGradient(114, 186, 4, 114, 186, 110);
+      base.addColorStop(0, "rgba(255,170,60,.8)");
+      base.addColorStop(1, "rgba(255,90,20,0)");
+      c.fillStyle = base;
+      c.fillRect(0, 0, fogo.width, fogo.height);
+      c.globalCompositeOperation = "lighter";
+      for (let i = brasas.length - 1; i >= 0; i--) {
+        const b = brasas[i];
+        b.x += b.vx * passo;
+        b.y += b.vy * passo;
+        b.vida -= b.gasto * passo;
+        if (b.vida <= 0) { brasas[i] = nova(); continue; }
+        const r = b.r * (0.35 + b.vida * 0.65);
+        const g = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        const matiz = 12 + b.vida * 38;  // amarelo embaixo, laranja e vermelho subindo
+        g.addColorStop(0, `hsla(${matiz},100%,${55 + b.vida * 20}%,${0.9 * b.vida})`);
+        g.addColorStop(1, `hsla(${matiz - 10},100%,40%,0)`);
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(b.x, b.y, r, 0, 6.2832);
+        c.fill();
+      }
+    }
+    if (calmo) {  // "menos movimento": o fogo fica parado (um desenho só, feito quando a lareira aparece)
+      let feito = false;
+      setInterval(() => {
+        if (feito || !raiz.classList.contains("natal-cena-lareira")) return;
+        for (let k = 0; k < 60; k++) desenhar(1);
+        feito = true;
+      }, 1000);
+    } else requestAnimationFrame(quadro);
+    return { parar() { parado = true; luz.remove(); caixa.remove(); } };
+  }
+
+  let lareira = null;
+  let fundoCfg = { modo: "alterna", minutos: 3 };
+  let timerFundo = null;
+
+  function aplicarFundo() {
+    const { modo, minutos } = fundoCfg;
+    const vez = Math.floor(Date.now() / (Math.max(1, minutos) * 60000)) % 2;
+    const comLareira = modo === "lareira" || (modo === "alterna" && vez === 1);
+    raiz.classList.toggle("natal-cena-lareira", raiz.classList.contains("natal") && comLareira);
+  }
+
+  // muda o fundo: { modo: "alterna" | "neve" | "lareira", minutos }
+  function configurarFundo(cfg) {
+    if (cfg) fundoCfg = { modo: cfg.modo || "alterna", minutos: Number(cfg.minutos) || 3 };
+    aplicarFundo();
+    clearInterval(timerFundo);
+    timerFundo = setInterval(aplicarFundo, 5000);
+  }
+
   // Papai Noel no trenó (natal-papai-noel.svg, desenho próprio) passando de um lado para o outro.
   // Onde passa, de quanto em quanto tempo e em que altura vêm de Configurações → Papai Noel.
   let timerNoel = null;
   let aoPassar = null;
-  let noelCfg = null;  // { minutos, altura } ou null (não passa aqui)
+  let noelCfg = null;  // { minutos, altura, quem } ou null (não passa aqui)
+  let vezDasRenas = Math.random() < 0.5;  // revezando: quem passa da próxima vez
   const ALTURAS = { topo: [6, 14], meio: [34, 44], baixo: [60, 70], sorteada: [10, 60] };
 
-  function papaiNoel(forcar) {
+  // qual: "noel" ou "renas"; sem ele, segue Configurações → Papai Noel → Quem passa (revezando, por padrão)
+  function papaiNoel(forcar, qual) {
     if (calmo || document.querySelector(".natal-papai-noel")) return;
     if (!forcar && !raiz.classList.contains("natal")) return;
+    const quem = (noelCfg && noelCfg.quem) || "alterna";
+    if (!qual) {
+      qual = quem === "alterna" ? (vezDasRenas ? "renas" : "noel") : quem;
+      if (quem === "alterna") vezDasRenas = !vezDasRenas;
+    }
     const [de, ate] = ALTURAS[(noelCfg && noelCfg.altura) || "sorteada"] || ALTURAS.sorteada;
     const voo = document.createElement("div");
-    voo.className = "natal-papai-noel";
+    voo.className = "natal-papai-noel" + (qual === "renas" ? " so-renas" : "");
     voo.setAttribute("aria-hidden", "true");
     voo.style.top = (de + Math.random() * (ate - de)) + "vh";
     voo.style.setProperty("--dur", (11 + Math.random() * 5).toFixed(1) + "s");
     const img = document.createElement("img");
-    img.src = "/static/natal-papai-noel.svg";
+    img.src = qual === "renas" ? "/static/natal-renas.svg" : "/static/natal-papai-noel.svg";
     img.alt = "";
     voo.append(img);
     document.body.append(voo);
@@ -122,7 +224,8 @@
 
   // muda onde/quando o Papai Noel passa (a TV chama a cada busca; só reagenda se mudou)
   function configurarNoel(cfg) {
-    const novo = cfg && cfg.minutos ? { minutos: Number(cfg.minutos), altura: cfg.altura || "sorteada" } : null;
+    const novo = cfg && cfg.minutos
+      ? { minutos: Number(cfg.minutos), altura: cfg.altura || "sorteada", quem: cfg.quem || "alterna" } : null;
     if (JSON.stringify(novo) === JSON.stringify(noelCfg)) return;
     const antes = noelCfg;
     noelCfg = novo;
@@ -135,15 +238,21 @@
     raiz.classList.toggle("natal", ligado);
     if (ligado && !neve) {
       neve = criarNeve();
+      lareira = criarLareira();
       varal = criarVaral();
       if (opcoes && opcoes.aoPassar) aoPassar = opcoes.aoPassar;
       noelCfg = null;
       configurarNoel(opcoes && opcoes.noel);
-    } else if (ligado && opcoes && "noel" in opcoes) {
-      configurarNoel(opcoes.noel);
+      configurarFundo(opcoes && opcoes.fundo);
+    } else if (ligado && opcoes) {
+      if ("noel" in opcoes) configurarNoel(opcoes.noel);
+      if (opcoes.fundo) configurarFundo(opcoes.fundo);
     }
     if (!ligado && neve) {
       neve.parar(); neve = null; varal.remove(); varal = null;
+      lareira.parar(); lareira = null;
+      clearInterval(timerFundo);
+      raiz.classList.remove("natal-cena-lareira");
       clearTimeout(timerNoel);
       noelCfg = null;
       for (const v of document.querySelectorAll(".natal-papai-noel")) v.remove();
@@ -656,6 +765,7 @@
     vestir,
     papaiNoel,
     configurarNoel,
+    configurarFundo,
     guizosDoTreno,
     tocarAviso,
     desbloquear,
@@ -673,19 +783,32 @@
     const ligado = raiz.classList.contains("natal");
     const corpo = document.body.dataset;
     // o Papai Noel passa no app só se Configurações → Papai Noel deixar (o servidor manda no <body>)
-    if (ligado) vestir(true, { noel: corpo.noelMinutos ? { minutos: corpo.noelMinutos, altura: corpo.noelAltura } : null });
+    if (ligado) {
+      vestir(true, { noel: corpo.noelMinutos ? { minutos: corpo.noelMinutos, altura: corpo.noelAltura, quem: corpo.noelQuem } : null,
+                     fundo: { modo: corpo.fundo, minutos: corpo.fundoMinutos } });
+    }
 
     // Configurações: ouvir a música e os sinos aqui mesmo
     const ouvir = document.getElementById("natal-ouvir");
     const pular = document.getElementById("natal-pular");
     if (pular) pular.addEventListener("click", () => proxima());
+    const fundoVer = document.getElementById("fundo-ver");
+    if (fundoVer && ligado) {
+      fundoVer.hidden = false;
+      fundoVer.addEventListener("click", () => {
+        const lareiraAgora = !raiz.classList.contains("natal-cena-lareira");
+        configurarFundo({ modo: lareiraAgora ? "lareira" : "neve", minutos: 3 });
+        fundoVer.textContent = lareiraAgora ? "Ver a neve aqui" : "Ver a lareira aqui";
+      });
+    }
     const noelVer = document.getElementById("noel-ver");
     if (noelVer) {
       noelVer.hidden = false;
       noelVer.addEventListener("click", () => {
         const marcada = document.querySelector('input[name="altura"]:checked');
+        const quem = document.querySelector('input[name="quem"]:checked');
         const guardada = noelCfg;
-        noelCfg = { minutos: 60, altura: marcada ? marcada.value : "sorteada" };
+        noelCfg = { minutos: 60, altura: marcada ? marcada.value : "sorteada", quem: quem ? quem.value : "alterna" };
         papaiNoel(true);
         noelCfg = guardada;
       });

@@ -150,6 +150,26 @@ html.natal body[data-tv].natal-preto {
 .natal body[data-tv].natal-preto .marca { color: #f5dc9a; }
 .natal body[data-tv].natal-preto .coluna[data-col="todo"] { box-shadow: inset 0 .3rem 0 #e9c46a; }
 
+/* ---------- lareira no fundo (alterna com a neve; natal.js põe "natal-cena-lareira" no <html>) ---------- */
+.natal-neve { transition: opacity 2.5s ease; }
+html.natal-cena-lareira .natal-neve { opacity: 0; }
+.natal-lareira, .natal-lareira-luz { position: fixed; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 2.5s ease; }
+html.natal-cena-lareira .natal-lareira, html.natal-cena-lareira .natal-lareira-luz { opacity: 1; }
+.natal-lareira { bottom: 0; right: 16px; width: min(300px, 28vw); }
+.natal-lareira img { display: block; width: 100%; height: auto; }
+.natal-fogo { position: absolute; left: 21.5%; top: 35.8%; width: 57%; height: 60%; mix-blend-mode: screen; }
+.natal-lareira-luz { inset: 0; background: radial-gradient(ellipse 45% 40% at calc(100% - 166px) 100%, rgb(255 140 40 / 30%), transparent 70%); }
+html.natal-cena-lareira .natal-lareira-luz { animation: natal-crepita 2.2s ease-in-out infinite; }
+@keyframes natal-crepita { 0%, 100% { opacity: 1; } 30% { opacity: .78; } 55% { opacity: .95; } 75% { opacity: .7; } }
+/* TV: a lareira grande, no meio, e os painéis ficam um pouco transparentes para ela aparecer (os cartões não) */
+body[data-tv] .natal-lareira { right: auto; left: 50%; transform: translateX(-50%); width: 46rem; }
+body[data-tv] .natal-lareira-luz { background: radial-gradient(ellipse 60% 50% at 50% 100%, rgb(255 140 40 / 42%), transparent 72%); }
+html.natal-cena-lareira body[data-tv] { --painel: rgb(21 29 37 / 58%); }
+html.natal-cena-lareira body[data-tv].natal-preto { --painel: rgb(18 18 18 / 58%); }
+.natal-papai-noel.so-renas { width: min(30vw, 430px); }
+.natal body[data-tv] .natal-papai-noel.so-renas { width: 30rem; }
+@media (prefers-reduced-motion: reduce) { html.natal-cena-lareira .natal-lareira-luz { animation: none; } }
+
 /* no celular o topo já é apertado: os Sons de Natal ficam só no PC */
 @media (max-width: 760px) { .natal-som { display: none !important; } }
 
