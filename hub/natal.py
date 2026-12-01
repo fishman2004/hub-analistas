@@ -34,6 +34,18 @@ SETTING_GAP = "natal_intervalo"      # segundos de silêncio entre uma música e
 SETTING_SANTA_WHO = "natal_noel_quem"   # quem passa: Papai Noel e renas revezando, só ele ou só as renas
 SETTING_BACKGROUND = "natal_fundo"       # o fundo: neve e lareira alternando, só a neve ou só a lareira
 SETTING_BACKGROUND_MINUTES = "natal_fundo_minutos"
+# a lareira e a neve (Configurações → Lareira e neve) e as renas (Configurações → Papai Noel e renas)
+SETTING_FIREPLACE_SIZE = "natal_lareira_tamanho"
+SETTING_FIRE = "natal_lareira_fogo"
+SETTING_FIREPLACE_GLOW = "natal_lareira_luz"         # "0": sem a luz alaranjada no fundo da tela
+SETTING_FIREPLACE_POSITION = "natal_lareira_posicao"
+SETTING_FIREPLACE_CRACKLE = "natal_lareira_estalos"  # "1": estalos da lenha baixinhos com a música
+SETTING_FIREPLACE_PANELS = "natal_lareira_paineis"   # "0": os painéis da TV não ficam transparentes
+SETTING_SNOW = "natal_neve"
+SETTING_REINDEER_COUNT = "natal_renas_quantas"
+SETTING_REINDEER_SPEED = "natal_renas_velocidade"
+SETTING_REINDEER_SIZE = "natal_renas_tamanho"
+SETTING_REINDEER_NOSE = "natal_renas_nariz"          # "1": a rena da frente com o nariz vermelho brilhando
 SETTING_ALERT_SOUND = "som_aviso"  # vale o ano todo, não só no Natal
 
 MODES = {"auto": "Automático (1º de dezembro a 6 de janeiro)", "ligado": "Ligado agora", "desligado": "Desligado"}
@@ -45,6 +57,14 @@ SANTA_MIN, SANTA_MAX = 1, 60
 SANTA_WHO = {"alterna": "Papai Noel e renas, revezando", "noel": "Só o Papai Noel", "renas": "Só as renas"}
 BACKGROUNDS = {"alterna": "Neve e lareira, alternando", "neve": "Só a neve", "lareira": "Só a lareira"}
 DEFAULT_BACKGROUND_MINUTES = 3
+FIREPLACE_SIZES = {"pequena": "Pequena", "media": "Média", "grande": "Grande"}
+FIRE_LEVELS = {"brando": "Brando", "medio": "Médio", "forte": "Forte"}
+FIREPLACE_POSITIONS = {"auto": "No canto do app e no meio da TV", "esquerda": "À esquerda", "centro": "No meio",
+                       "direita": "À direita"}
+SNOW_LEVELS = {"pouca": "Pouca", "media": "Média", "muita": "Muita"}
+REINDEER_COUNTS = {"1": "Uma", "2": "Duas", "3": "Três"}
+REINDEER_SPEEDS = {"devagar": "Devagar", "normal": "Normal", "rapida": "Rápida"}
+REINDEER_SIZES = {"pequenas": "Pequenas", "medias": "Médias", "grandes": "Grandes"}
 ALERT_SOUNDS = {
     "auto": "Automático (sinos de Natal no Natal, o de sempre no resto do ano)",
     "padrao": "O de sempre",
@@ -83,6 +103,7 @@ def config(db: Database) -> dict:
         **santa_and_sound(db),
         **music_options(db),
         "background": background(db),
+        "reindeer": reindeer(db),
     }
 
 
@@ -121,7 +142,20 @@ def santa_for(db: Database, place: str) -> dict | None:
     if cfg["santa_where"] not in ("tv_app", place):
         return None
     return {"minutos": cfg["santa_minutes"], "altura": cfg["santa_height"], "som": cfg["santa_sound"],
-            "quem": cfg["santa_who"]}
+            "quem": cfg["santa_who"], "renas": reindeer(db)}
+
+
+def _choice(db: Database, key: str, options: dict, default: str) -> str:
+    value = get_setting(db, key)
+    return value if value in options else default
+
+
+def reindeer(db: Database) -> dict:
+    """As renas que passam sozinhas: quantas, a velocidade, o tamanho e se a da frente tem o nariz vermelho."""
+    return {"quantas": int(_choice(db, SETTING_REINDEER_COUNT, REINDEER_COUNTS, "3")),
+            "velocidade": _choice(db, SETTING_REINDEER_SPEED, REINDEER_SPEEDS, "normal"),
+            "tamanho": _choice(db, SETTING_REINDEER_SIZE, REINDEER_SIZES, "medias"),
+            "nariz": get_setting(db, SETTING_REINDEER_NOSE) == "1"}
 
 
 def background(db: Database) -> dict:
@@ -131,7 +165,14 @@ def background(db: Database) -> dict:
     minutes = get_setting(db, SETTING_BACKGROUND_MINUTES)
     return {"modo": mode if mode in BACKGROUNDS else "alterna",
             "minutos": int(minutes) if minutes and minutes.isdigit() and SANTA_MIN <= int(minutes) <= SANTA_MAX
-            else DEFAULT_BACKGROUND_MINUTES}
+            else DEFAULT_BACKGROUND_MINUTES,
+            "tamanho": _choice(db, SETTING_FIREPLACE_SIZE, FIREPLACE_SIZES, "media"),
+            "fogo": _choice(db, SETTING_FIRE, FIRE_LEVELS, "medio"),
+            "posicao": _choice(db, SETTING_FIREPLACE_POSITION, FIREPLACE_POSITIONS, "auto"),
+            "luz": get_setting(db, SETTING_FIREPLACE_GLOW) != "0",
+            "estalos": get_setting(db, SETTING_FIREPLACE_CRACKLE) == "1",
+            "paineis": get_setting(db, SETTING_FIREPLACE_PANELS) != "0",
+            "neve": _choice(db, SETTING_SNOW, SNOW_LEVELS, "media")}
 
 
 def alert_sound(db: Database, today: date) -> str:
@@ -237,7 +278,9 @@ def save_alert_sound(db: Database, now: datetime, actor: Person, sound: str) -> 
         log_event(conn, now, actor.id, "config_som_aviso", "config:som", ALERT_SOUNDS[sound])
 
 
-def save_background(db: Database, now: datetime, actor: Person, mode: str, minutes: str) -> None:
+def save_background(db: Database, now: datetime, actor: Person, mode: str, minutes: str, size: str = "media",
+                    fire: str = "medio", position: str = "auto", glow: bool = True, crackle: bool = False,
+                    panels: bool = True, snow: str = "media") -> None:
     if actor is None or not actor.is_admin:
         raise PermissionError("Só administradores podem fazer isso.")
     if mode not in BACKGROUNDS:
@@ -245,9 +288,37 @@ def save_background(db: Database, now: datetime, actor: Person, mode: str, minut
     minutes = minutes.strip()
     if not minutes.isdigit() or not SANTA_MIN <= int(minutes) <= SANTA_MAX:
         raise ValidationError(f"Troca do fundo: use de {SANTA_MIN} a {SANTA_MAX} minutos.")
+    if size not in FIREPLACE_SIZES or fire not in FIRE_LEVELS or position not in FIREPLACE_POSITIONS:
+        raise ValidationError("Escolha o tamanho, o fogo e a posição da lareira.")
+    if snow not in SNOW_LEVELS:
+        raise ValidationError("Escolha quanta neve cai: pouca, média ou muita.")
     with db.connect() as conn:
         put_setting(conn, SETTING_BACKGROUND, None if mode == "alterna" else mode)
         put_setting(conn, SETTING_BACKGROUND_MINUTES,
                     None if int(minutes) == DEFAULT_BACKGROUND_MINUTES else str(int(minutes)))
+        put_setting(conn, SETTING_FIREPLACE_SIZE, None if size == "media" else size)
+        put_setting(conn, SETTING_FIRE, None if fire == "medio" else fire)
+        put_setting(conn, SETTING_FIREPLACE_POSITION, None if position == "auto" else position)
+        put_setting(conn, SETTING_FIREPLACE_GLOW, None if glow else "0")
+        put_setting(conn, SETTING_FIREPLACE_CRACKLE, "1" if crackle else None)
+        put_setting(conn, SETTING_FIREPLACE_PANELS, None if panels else "0")
+        put_setting(conn, SETTING_SNOW, None if snow == "media" else snow)
         log_event(conn, now, actor.id, "config_natal", "config:natal",
-                  f"fundo: {BACKGROUNDS[mode].lower()}, a cada {int(minutes)} min")
+                  f"fundo: {BACKGROUNDS[mode].lower()}, a cada {int(minutes)} min; lareira "
+                  f"{FIREPLACE_SIZES[size].lower()}, fogo {FIRE_LEVELS[fire].lower()}; neve {SNOW_LEVELS[snow].lower()}")
+
+
+def save_reindeer(db: Database, now: datetime, actor: Person, count: str, speed: str, size: str,
+                  nose: bool = False) -> None:
+    if actor is None or not actor.is_admin:
+        raise PermissionError("Só administradores podem fazer isso.")
+    if count not in REINDEER_COUNTS or speed not in REINDEER_SPEEDS or size not in REINDEER_SIZES:
+        raise ValidationError("Escolha quantas renas passam, a velocidade e o tamanho.")
+    with db.connect() as conn:
+        put_setting(conn, SETTING_REINDEER_COUNT, None if count == "3" else count)
+        put_setting(conn, SETTING_REINDEER_SPEED, None if speed == "normal" else speed)
+        put_setting(conn, SETTING_REINDEER_SIZE, None if size == "medias" else size)
+        put_setting(conn, SETTING_REINDEER_NOSE, "1" if nose else None)
+        log_event(conn, now, actor.id, "config_natal", "config:natal",
+                  f"renas: {count}, {REINDEER_SPEEDS[speed].lower()}, {REINDEER_SIZES[size].lower()}"
+                  f"{', nariz vermelho' if nose else ''}")

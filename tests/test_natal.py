@@ -16,6 +16,11 @@ NOVEMBRO = datetime(2026, 11, 25, 10, 0)
 DEZEMBRO = datetime(2026, 12, 10, 10, 0)
 
 
+# o fundo e as renas como vêm sem nada configurado (Configurações → Lareira e neve / Papai Noel e renas)
+FUNDO = {"modo": "alterna", "minutos": 3, "tamanho": "media", "fogo": "medio", "posicao": "auto", "luz": True,
+         "estalos": False, "paineis": True, "neve": "media"}
+RENAS = {"quantas": 3, "velocidade": "normal", "tamanho": "medias", "nariz": False}
+
 def team(db, now):
     ana = add_person(db, now, None, "Ana Souza")
     bruno = add_person(db, now, None, "Bruno Reis")
@@ -82,13 +87,13 @@ def test_tv_payload(db):
     tv = TestClient(app, base_url=BASE)
     assert tv.get("/api/tv").json()["natal"] == {"ligado": False, "musica": False, "volume": 25, "estilo": "vermelho",
                                                  "faixas": list(natal.TRACKS), "ordem": "aleatoria",
-                                                 "intervalo": 5, "faltam": None, "noel": None, "fundo": {"modo": "alterna", "minutos": 3},
+                                                 "intervalo": 5, "faltam": None, "noel": None, "fundo": FUNDO,
                                                  "noel_agora": ""}
     natal.save_config(db, NOVEMBRO, ana, "ligado", True, "30")
     assert tv.get("/api/tv").json()["natal"] == {"ligado": True, "musica": True, "volume": 30, "estilo": "vermelho",
                                                  "faixas": list(natal.TRACKS), "ordem": "aleatoria",
-                                                 "intervalo": 5, "faltam": 30, "noel": {"minutos": 6, "altura": "sorteada", "som": False, "quem": "alterna"},
-                                                 "fundo": {"modo": "alterna", "minutos": 3},
+                                                 "intervalo": 5, "faltam": 30, "noel": {"minutos": 6, "altura": "sorteada", "som": False, "quem": "alterna", "renas": RENAS},
+                                                 "fundo": FUNDO,
                                                  "noel_agora": ""}
     natal.save_config(db, NOVEMBRO, ana, "ligado", False, "30", "preto")
     assert tv.get("/api/tv").json()["natal"]["musica"] is False
@@ -121,7 +126,7 @@ def test_config_page_and_route(db):
     assert r.status_code == 200 and "Salvo." in r.text and 'class="natal"' in r.text
     assert natal.config(db) == {"mode": "ligado", "music": True, "volume": 35, "tv_style": "vermelho",
                                  "santa_where": "tv_app", "santa_minutes": 6, "santa_height": "sorteada", "santa_sound": False,
-                                 "santa_who": "alterna", "background": {"modo": "alterna", "minutos": 3},
+                                 "santa_who": "alterna", "background": FUNDO, "reindeer": RENAS,
                                  "alert_sound": "auto", "tracks": list(natal.TRACKS),
                                  "order": "aleatoria", "gap": 5}
     admin.post("/configuracoes/natal", data={"modo": "ligado", "musica": "1", "volume": "35", "tv": "preto"})
@@ -163,7 +168,7 @@ def test_santa_where_when_and_height(db):
     r = admin.post("/configuracoes/natal/noel", data={"onde": "tv", "minutos": "3", "altura": "topo"})
     assert r.status_code == 200 and "Salvo." in r.text
     tv = TestClient(app, base_url=BASE)
-    assert tv.get("/api/tv").json()["natal"]["noel"] == {"minutos": 3, "altura": "topo", "som": False, "quem": "alterna"}
+    assert tv.get("/api/tv").json()["natal"]["noel"] == {"minutos": 3, "altura": "topo", "som": False, "quem": "alterna", "renas": RENAS}
     admin.post("/configuracoes/natal/noel", data={"onde": "tv", "minutos": "3", "altura": "topo", "som": "1"})
     assert tv.get("/api/tv").json()["natal"]["noel"]["som"] is True
     assert "data-noel-minutos" not in admin.get("/").text  # só na TV: o app não recebe
@@ -232,16 +237,18 @@ def test_fireplace_background_and_reindeer(db):
     app = create_app(db, clock=lambda: DEZEMBRO)
     tv = TestClient(app, base_url=BASE)
     n = tv.get("/api/tv").json()["natal"]
-    assert n["fundo"] == {"modo": "alterna", "minutos": 3}  # padrão: neve e lareira se revezando
+    assert n["fundo"] == FUNDO  # padrão: neve e lareira se revezando
     assert n["noel"]["quem"] == "alterna"  # padrão: Papai Noel e renas se revezando
     admin = login(app, ana)
     html = admin.get("/").text
     assert 'data-fundo="alterna" data-fundo-minutos="3"' in html and 'data-noel-quem="alterna"' in html
+    assert "data-fundo-cfg='{" in html and "data-noel-renas='{" in html
     page = admin.get("/configuracoes").text
     assert 'id="fundo-natal"' in page and "Só as renas" in page and 'id="fundo-ver"' in page
     assert login(app, bruno).post("/configuracoes/natal/fundo", data={"fundo": "lareira", "minutos": "3"}).status_code == 403
     assert admin.post("/configuracoes/natal/fundo", data={"fundo": "lareira", "minutos": "5"}).status_code == 200
-    assert tv.get("/api/tv").json()["natal"]["fundo"] == {"modo": "lareira", "minutos": 5}
+    assert tv.get("/api/tv").json()["natal"]["fundo"] == {**FUNDO, "modo": "lareira", "minutos": 5, "luz": False,
+                                                          "paineis": False}  # caixas desmarcadas
     r = admin.post("/configuracoes/natal/fundo", data={"fundo": "fogueira", "minutos": "5"})
     assert r.status_code == 422
     r = admin.post("/configuracoes/natal/fundo", data={"fundo": "neve", "minutos": "0"})
@@ -253,3 +260,60 @@ def test_fireplace_background_and_reindeer(db):
         assert tv.get(f"/static/{arquivo}").status_code == 200
     js = tv.get("/static/natal.js").text
     assert "natal-cena-lareira" in js and "natal-renas.svg" in js
+
+
+def test_fireplace_and_reindeer_options(db):
+    ana, bruno = team(db, DEZEMBRO)
+    app = create_app(db, clock=lambda: DEZEMBRO)
+    tv = TestClient(app, base_url=BASE)
+    admin = login(app, ana)
+    page = admin.get("/configuracoes").text
+    for trecho in ('name="tamanho" value="grande"', 'name="fogo" value="forte"', 'name="posicao" value="esquerda"',
+                   'name="estalos"', 'name="neve" value="muita"', 'id="renas"', 'name="quantas" value="1"',
+                   'name="velocidade" value="rapida"', 'name="nariz"', 'id="renas-ver"'):
+        assert trecho in page, trecho
+    completo = {"fundo": "alterna", "minutos": "4", "tamanho": "grande", "fogo": "forte", "posicao": "esquerda",
+                "luz": "1", "estalos": "1", "paineis": "1", "neve": "muita"}
+    r = admin.post("/configuracoes/natal/fundo", data=completo)
+    assert r.status_code == 200 and "Salvo." in r.text and 'data-aba-inicial="lareira"' in r.text
+    assert tv.get("/api/tv").json()["natal"]["fundo"] == {"modo": "alterna", "minutos": 4, "tamanho": "grande",
+                                                          "fogo": "forte", "posicao": "esquerda", "luz": True,
+                                                          "estalos": True, "paineis": True, "neve": "muita"}
+    for campo, ruim in (("tamanho", "gigante"), ("fogo", "inferno"), ("posicao", "teto"), ("neve", "nevasca")):
+        assert admin.post("/configuracoes/natal/fundo", data={**completo, campo: ruim}).status_code == 422
+    # renas: só administrador; valem na TV (junto do Papai Noel) e no app
+    renas = {"quantas": "1", "velocidade": "rapida", "tamanho": "grandes", "nariz": "1"}
+    assert login(app, bruno).post("/configuracoes/natal/renas", data=renas).status_code == 403
+    r = admin.post("/configuracoes/natal/renas", data=renas)
+    assert r.status_code == 200 and 'data-aba-inicial="noel"' in r.text
+    esperado = {"quantas": 1, "velocidade": "rapida", "tamanho": "grandes", "nariz": True}
+    assert tv.get("/api/tv").json()["natal"]["noel"]["renas"] == esperado
+    assert natal.config(db)["reindeer"] == esperado
+    assert "&#34;nariz&#34;: true" in admin.get("/").text or '"nariz": true' in admin.get("/").text
+    for campo, ruim in (("quantas", "4"), ("velocidade", "voando"), ("tamanho", "enormes")):
+        r = admin.post("/configuracoes/natal/renas", data={**renas, campo: ruim})
+        assert r.status_code == 422 and "renas" in r.text
+    admin.post("/configuracoes/natal/renas", data={"quantas": "3", "velocidade": "normal", "tamanho": "medias"})
+    assert natal.reindeer(db) == RENAS  # de volta ao padrão: nada fica guardado
+    js = tv.get("/static/natal.js").text
+    assert "lareiraTamanho" in js and "estalar" in js and "RECORTES" in js and "nariz-brilho" in js
+
+
+def test_settings_are_split_in_topics(db):
+    ana, _ = team(db, DEZEMBRO)
+    app = create_app(db, clock=lambda: DEZEMBRO)
+    admin = login(app, ana)
+    page = admin.get("/configuracoes").text
+    for aba in ("tv", "natal", "lareira", "noel", "dados", "sistema"):
+        assert f'href="#topico-{aba}" data-aba="{aba}"' in page and f'id="topico-{aba}" data-aba="{aba}"' in page
+    assert "data-aba-inicial" not in page  # sem nada salvo, o navegador escolhe (o último aberto neste PC)
+    # cada formulário dentro do seu tópico
+    topico = lambda form_id: page[:page.index(f'id="{form_id}"')].rsplit('class="config-topico"', 1)[1].split('"')[3]  # noqa: E731
+    assert [topico(f) for f in ("telas", "som-aviso", "natal", "fundo-natal", "papai-noel", "renas", "paineis",
+                                "drive", "pombo", "anexos", "zerar")] == \
+        ["tv", "tv", "natal", "lareira", "noel", "noel", "dados", "dados", "dados", "dados", "sistema"]
+    # depois de salvar, volta no tópico do formulário
+    assert 'data-aba-inicial="tv"' in admin.post("/configuracoes/som-aviso", data={"som": "sinos"}).text
+    assert 'data-aba-inicial="natal"' in admin.post("/configuracoes/natal", data={"modo": "ligado", "volume": "20"}).text
+    assert 'data-aba-inicial="dados"' in admin.post("/configuracoes/pombo", data={"pasta": ""}).text
+    assert "config-abas" in TestClient(app, base_url=BASE).get("/static/hub.js").text

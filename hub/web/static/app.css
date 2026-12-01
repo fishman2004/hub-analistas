@@ -719,3 +719,17 @@ a.rm-num:hover, a.rm-num[aria-current] { background: var(--fundo); border-color:
 @media (max-width: 760px) {
   .tr-just { grid-column: 2 / -1; }
 }
+
+/* Configurações em tópicos (uma aba por vez, com o hub.js; sem ele, aparecem todos) */
+.config-abas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 6px; background: var(--cartao);
+  border: 1px solid var(--linha); border-radius: var(--raio); position: sticky; top: 8px; z-index: 5; }
+.config-abas a { padding: 7px 12px; border-radius: 8px; color: var(--texto); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.config-abas a:hover { background: var(--fundo); }
+.config-abas a[aria-current="true"] { background: var(--azul); color: var(--sobre-cor); }
+.config-topico > * + * { margin-top: 16px; }
+.config-topico[hidden] { display: none; }
+.cartao-form h3 { margin: 18px 0 4px; font-size: 1rem; }
+@media (max-width: 760px) {
+  .config-abas { flex-wrap: nowrap; overflow-x: auto; position: static; scrollbar-width: none; }
+  .config-abas a { padding: 7px 10px; }
+}

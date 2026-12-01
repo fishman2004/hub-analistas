@@ -34,8 +34,13 @@ Leva uns 10 minutos, com a TV da sala ligada e com som. Esta fase não muda o ba
 - Com a TV aberta no mesmo PC, ao clicar em **Ouvir a música aqui** a TV para (só uma aba toca por vez); ao parar, a TV volta a tocar em alguns segundos. Duas abas da TV no mesmo PC: só uma toca.
 
 ## Lareira e renas
-- Em **Configurações → 🔥 Fundo**, deixe **Neve e lareira, alternando** e troque a cada **1** minuto para testar: a neve some devagar e a lareira acesa aparece (na TV, no meio, embaixo; no app, no canto). **Ver a lareira aqui** mostra na hora no seu PC.
-- Em **Configurações → 🎅 Papai Noel → Quem passa**, com **revezando**, uma passada é do Papai Noel e a outra das renas. **Ver passar aqui** mostra quem é a vez.
+- Em **Configurações → 🔥 Lareira e neve**, deixe **Neve e lareira, alternando** e troque a cada **1** minuto para testar: a neve some devagar e a lareira acesa aparece (na TV, no meio, embaixo; no app, no canto). **Ver a lareira aqui** mostra na hora no meu PC.
+- No mesmo tópico: o tamanho da lareira (pequena, média, grande), o fogo (brando, médio, forte), onde ela fica (no canto do app e no meio da TV, à esquerda, no meio ou à direita), a luz do fogo no fundo, os painéis transparentes da TV, os estalos da lenha (baixinhos, só com a música tocando) e quanta neve cai. Mexendo nas opções, a página já mostra como fica; a TV muda depois de **Salvar**.
+- Em **Configurações → 🎅 Papai Noel e renas → Quem passa**, com **revezando**, uma passada é do Papai Noel e a outra das renas. **Ver passar aqui** mostra quem é a vez.
+- No quadro **🦌 Renas**: quantas passam (uma, duas ou três), a velocidade, o tamanho e o nariz vermelho brilhando na rena da frente. **Ver as renas passarem aqui** mostra com o que está marcado.
+
+## Configurações em tópicos
+- A página de Configurações tem seis tópicos no alto: **TV e avisos**, **Natal e música**, **Lareira e neve**, **Papai Noel e renas**, **Dados e arquivos** e **Zerar o histórico**. Aparece um por vez; depois de salvar, a página volta no mesmo tópico, e cada PC lembra o último aberto. Links como `/configuracoes#pombo` abrem direto o tópico certo.
 
 ## Desligar
 14. Em **Configurações → Tema de Natal**, escolha **Desligado** (ou **Automático**, que desliga sozinho depois de 6 de janeiro) e salve. O app volta ao normal na próxima página e a TV em até 5 segundos.

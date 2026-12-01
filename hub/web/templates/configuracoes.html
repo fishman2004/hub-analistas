@@ -3,9 +3,62 @@
 {% block title %}Configurações · Hub dos Analistas{% endblock %}
 {% block main %}
 <h1>Configurações</h1>
-{% if error %}<div class="erro" role="alert">{{ error }}</div>{% endif %}
-{% if ok %}<div class="sucesso" role="status">Salvo. A TV usa os novos tempos na próxima atualização (em até 5 segundos).</div>{% endif %}
+<nav class="config-abas" aria-label="Tópicos das configurações"{% if aba %} data-aba-inicial="{{ aba }}"{% endif %}>
+  <a href="#topico-tv" data-aba="tv"><span aria-hidden="true">📺</span> TV e avisos</a>
+  <a href="#topico-natal" data-aba="natal"><span aria-hidden="true">🎄</span> Natal e música</a>
+  <a href="#topico-lareira" data-aba="lareira"><span aria-hidden="true">🔥</span> Lareira e neve</a>
+  <a href="#topico-noel" data-aba="noel"><span aria-hidden="true">🎅</span> Papai Noel e renas</a>
+  <a href="#topico-dados" data-aba="dados"><span aria-hidden="true">📂</span> Dados e arquivos</a>
+  <a href="#topico-sistema" data-aba="sistema"><span aria-hidden="true">🧹</span> Zerar o histórico</a>
+</nav>
 
+<section class="config-topico" id="topico-tv" data-aba="tv" aria-label="TV e avisos">
+<form class="ficha cartao-form" method="post" action="/configuracoes" id="telas">
+  <h2>Telas da TV · modo Padrão</h2>
+  {% if error %}<div class="erro" role="alert">{{ error }}</div>{% endif %}
+  {% if ok %}<div class="sucesso" role="status">Salvo. A TV usa os novos tempos na próxima atualização (em até 5 segundos).</div>{% endif %}
+  <p class="ajuda">A TV passa de uma tela para a outra sozinha. Uma tela sem nada para mostrar sai da rotação até ter de novo. No Padrão, o Quadro está sempre na rotação. Aqui fica o modo <strong>Padrão</strong>, que vale quando nenhum outro vale; os outros (Início de mês, Fim de mês...), com a ordem das telas e as regras automáticas, ficam em <a href="/modos">Modos da TV</a>.</p>
+  <table class="tabela">
+    <thead><tr><th>Tela</th><th>Na rotação</th><th>Tempo (segundos)</th></tr></thead>
+    <tbody>
+    {% for s in config.screens %}
+    <tr>
+      <td>{{ s.label }}</td>
+      <td>{% if s.always %}<span class="ajuda">Sempre</span>{% else %}<label class="check"><input type="checkbox" name="ligada_{{ s.id }}" {% if s.enabled %}checked{% endif %}> Ligada</label>{% endif %}</td>
+      <td><input class="curto" type="number" name="segundos_{{ s.id }}" value="{{ s.seconds }}" min="{{ limits.min }}" max="{{ limits.max }}" required aria-label="Tempo de {{ s.label }} em segundos"> <span class="ajuda">padrão {{ s.default_seconds }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div>
+    <label for="pagina">Tempo de cada página das colunas (segundos)</label>
+    <input class="curto" type="number" id="pagina" name="pagina" value="{{ config.page_seconds }}" min="{{ limits.page_min }}" max="{{ limits.page_max }}" required>
+    <p class="ajuda">Quando uma coluna do Quadro tem mais demandas do que cabem, ela passa as páginas sozinha nesse ritmo.</p>
+  </div>
+  <div><button>Salvar</button></div>
+</form>
+
+<form class="ficha cartao-form" method="post" action="/configuracoes/som-aviso" id="som-aviso">
+  <h2>🔔 Som dos avisos</h2>
+  {% if error_som %}<div class="erro" role="alert">{{ error_som }}</div>{% endif %}
+  {% if ok_som %}<div class="sucesso" role="status">Salvo. A TV usa no próximo aviso (teste em <a href="/rotinas">Rotinas → Testar aviso na TV agora</a>).</div>{% endif %}
+  <p class="ajuda">O som que a TV da sala toca quando chega o horário de uma rotina. Vale o ano todo. Os sons são gerados pelo próprio Hub, sem internet.</p>
+  <div>
+    <label for="som">Som</label>
+    <select id="som" name="som">
+      {% for valor, rotulo in sons_aviso.items() %}
+      <option value="{{ valor }}" {% if natal_cfg.alert_sound == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="natal-botoes">
+    <button>Salvar</button>
+    <button type="button" class="discreto" id="som-ouvir" hidden>🔊 Ouvir aqui</button>
+  </div>
+</form>
+</section>
+
+<section class="config-topico" id="topico-natal" data-aba="natal" aria-label="Natal e música">
 <form class="ficha cartao-form natal-config" method="post" action="/configuracoes/natal" id="natal">
   <h2>🎄 Tema de Natal</h2>
   {% if error_natal %}<div class="erro" role="alert">{{ error_natal }}</div>{% endif %}
@@ -56,28 +109,65 @@
     <button type="button" class="discreto" id="natal-pular" hidden>⏭ Próxima</button>
   </div>
 </form>
+</section>
 
+<section class="config-topico" id="topico-lareira" data-aba="lareira" aria-label="Lareira e neve">
 <form class="ficha cartao-form" method="post" action="/configuracoes/natal/fundo" id="fundo-natal">
-  <h2>🔥 Fundo: neve e lareira</h2>
+  <h2>🔥 Lareira e neve</h2>
   {% if error_fundo %}<div class="erro" role="alert">{{ error_fundo }}</div>{% endif %}
-  {% if ok_fundo %}<div class="sucesso" role="status">Salvo. A TV troca em até 5 segundos; no app, vale na próxima página.</div>{% endif %}
+  {% if ok_fundo %}<div class="sucesso" role="status">Salvo. A TV muda em até 5 segundos; no app, vale na próxima página.</div>{% endif %}
+  {% set f = natal_cfg.background %}
   <p class="ajuda">Atrás dos cartões, a neve caindo e uma lareira acesa, com a luz do fogo no fundo. Alternando, a TV e todos os PCs trocam juntos, com um esmaecido.</p>
   <fieldset class="escolhas">
     <legend>Fundo</legend>
     {% for valor, rotulo in natal_fundos.items() %}
-    <label class="check"><input type="radio" name="fundo" value="{{ valor }}" {% if natal_cfg.background.modo == valor %}checked{% endif %}> {{ rotulo }}</label>
+    <label class="check"><input type="radio" name="fundo" value="{{ valor }}" {% if f.modo == valor %}checked{% endif %}> {{ rotulo }}</label>
     {% endfor %}
   </fieldset>
   <div>
     <label for="fundo-minutos">Alternando, troca a cada (minutos)</label>
-    <input class="curto" type="number" id="fundo-minutos" name="minutos" value="{{ natal_cfg.background.minutos }}" min="{{ noel_limites.min }}" max="{{ noel_limites.max }}" required>
+    <input class="curto" type="number" id="fundo-minutos" name="minutos" value="{{ f.minutos }}" min="{{ noel_limites.min }}" max="{{ noel_limites.max }}" required>
   </div>
+  <h3>A lareira</h3>
+  <fieldset class="escolhas">
+    <legend>Tamanho</legend>
+    {% for valor, rotulo in lareira_tamanhos.items() %}
+    <label class="check"><input type="radio" name="tamanho" value="{{ valor }}" {% if f.tamanho == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="escolhas">
+    <legend>Fogo</legend>
+    {% for valor, rotulo in lareira_fogos.items() %}
+    <label class="check"><input type="radio" name="fogo" value="{{ valor }}" {% if f.fogo == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="escolhas">
+    <legend>Onde fica</legend>
+    {% for valor, rotulo in lareira_posicoes.items() %}
+    <label class="check"><input type="radio" name="posicao" value="{{ valor }}" {% if f.posicao == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <div>
+    <label class="check"><input type="checkbox" name="luz" value="1" {% if f.luz %}checked{% endif %}> Luz do fogo piscando no fundo da tela</label>
+    <label class="check"><input type="checkbox" name="paineis" value="1" {% if f.paineis %}checked{% endif %}> Na TV, painéis um pouco transparentes para a lareira aparecer (os cartões continuam firmes)</label>
+    <label class="check"><input type="checkbox" name="estalos" value="1" {% if f.estalos %}checked{% endif %}> Estalos da lenha baixinhos, junto com a música</label>
+    <p class="ajuda">Os estalos só tocam enquanto a lareira aparece e a música está tocando, no volume dela (param junto com a música nos modos sem som).</p>
+  </div>
+  <h3>A neve</h3>
+  <fieldset class="escolhas">
+    <legend>Quanta neve cai</legend>
+    {% for valor, rotulo in neve_niveis.items() %}
+    <label class="check"><input type="radio" name="neve" value="{{ valor }}" {% if f.neve == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
   <div class="natal-botoes">
     <button>Salvar</button>
     <button type="button" class="discreto" id="fundo-ver" hidden>Ver a lareira aqui</button>
   </div>
 </form>
+</section>
 
+<section class="config-topico" id="topico-noel" data-aba="noel" aria-label="Papai Noel e renas">
 <form class="ficha cartao-form" method="post" action="/configuracoes/natal/noel" id="papai-noel">
   <h2>🎅 Papai Noel</h2>
   {% if error_noel %}<div class="erro" role="alert">{{ error_noel }}</div>{% endif %}
@@ -116,74 +206,41 @@
   </div>
 </form>
 
-<form class="ficha cartao-form" method="post" action="/configuracoes/som-aviso" id="som-aviso">
-  <h2>🔔 Som dos avisos</h2>
-  {% if error_som %}<div class="erro" role="alert">{{ error_som }}</div>{% endif %}
-  {% if ok_som %}<div class="sucesso" role="status">Salvo. A TV usa no próximo aviso (teste em <a href="/rotinas">Rotinas → Testar aviso na TV agora</a>).</div>{% endif %}
-  <p class="ajuda">O som que a TV da sala toca quando chega o horário de uma rotina. Vale o ano todo. Os sons são gerados pelo próprio Hub, sem internet.</p>
+<form class="ficha cartao-form" method="post" action="/configuracoes/natal/renas" id="renas">
+  <h2>🦌 Renas</h2>
+  {% if error_renas %}<div class="erro" role="alert">{{ error_renas }}</div>{% endif %}
+  {% if ok_renas %}<div class="sucesso" role="status">Salvo. A TV usa na próxima passada; no app, vale na próxima página.</div>{% endif %}
+  {% set r = natal_cfg.reindeer %}
+  <p class="ajuda">As renas passam sozinhas, sem o trenó, revezando com o Papai Noel (ou só elas, em <strong>Quem passa</strong> acima), nos mesmos lugares e no mesmo ritmo que ele.</p>
+  <fieldset class="escolhas">
+    <legend>Quantas renas</legend>
+    {% for valor, rotulo in renas_quantas.items() %}
+    <label class="check"><input type="radio" name="quantas" value="{{ valor }}" {% if r.quantas|string == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="escolhas">
+    <legend>Velocidade</legend>
+    {% for valor, rotulo in renas_velocidades.items() %}
+    <label class="check"><input type="radio" name="velocidade" value="{{ valor }}" {% if r.velocidade == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="escolhas">
+    <legend>Tamanho</legend>
+    {% for valor, rotulo in renas_tamanhos.items() %}
+    <label class="check"><input type="radio" name="tamanho" value="{{ valor }}" {% if r.tamanho == valor %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
   <div>
-    <label for="som">Som</label>
-    <select id="som" name="som">
-      {% for valor, rotulo in sons_aviso.items() %}
-      <option value="{{ valor }}" {% if natal_cfg.alert_sound == valor %}selected{% endif %}>{{ rotulo }}</option>
-      {% endfor %}
-    </select>
+    <label class="check"><input type="checkbox" name="nariz" value="1" {% if r.nariz %}checked{% endif %}> A rena da frente com o nariz vermelho brilhando</label>
   </div>
   <div class="natal-botoes">
     <button>Salvar</button>
-    <button type="button" class="discreto" id="som-ouvir" hidden>🔊 Ouvir aqui</button>
+    <button type="button" class="discreto" id="renas-ver" hidden>Ver as renas passarem aqui</button>
   </div>
 </form>
-
-<form class="ficha cartao-form" method="post" action="/configuracoes">
-  <h2>Telas da TV · modo Padrão</h2>
-  <p class="ajuda">A TV passa de uma tela para a outra sozinha. Uma tela sem nada para mostrar sai da rotação até ter de novo. No Padrão, o Quadro está sempre na rotação. Aqui fica o modo <strong>Padrão</strong>, que vale quando nenhum outro vale; os outros (Início de mês, Fim de mês...), com a ordem das telas e as regras automáticas, ficam em <a href="/modos">Modos da TV</a>.</p>
-  <table class="tabela">
-    <thead><tr><th>Tela</th><th>Na rotação</th><th>Tempo (segundos)</th></tr></thead>
-    <tbody>
-    {% for s in config.screens %}
-    <tr>
-      <td>{{ s.label }}</td>
-      <td>{% if s.always %}<span class="ajuda">Sempre</span>{% else %}<label class="check"><input type="checkbox" name="ligada_{{ s.id }}" {% if s.enabled %}checked{% endif %}> Ligada</label>{% endif %}</td>
-      <td><input class="curto" type="number" name="segundos_{{ s.id }}" value="{{ s.seconds }}" min="{{ limits.min }}" max="{{ limits.max }}" required aria-label="Tempo de {{ s.label }} em segundos"> <span class="ajuda">padrão {{ s.default_seconds }}</span></td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  <div>
-    <label for="pagina">Tempo de cada página das colunas (segundos)</label>
-    <input class="curto" type="number" id="pagina" name="pagina" value="{{ config.page_seconds }}" min="{{ limits.page_min }}" max="{{ limits.page_max }}" required>
-    <p class="ajuda">Quando uma coluna do Quadro tem mais demandas do que cabem, ela passa as páginas sozinha nesse ritmo.</p>
-  </div>
-  <div><button>Salvar</button></div>
-</form>
-
-<section class="ficha cartao-form" id="anexos">
-  <h2>Anexos das demandas</h2>
-  {% if error_anexos %}<div class="erro" role="alert">{{ error_anexos }}</div>{% endif %}
-  {% if ok_anexos %}<div class="sucesso" role="status">{{ ok_anexos if ok_anexos is string else 'Salvo.' }}</div>{% endif %}
-  <p>Os anexos ocupam <strong>{{ anexos_cfg.usage.used }}</strong> ({{ anexos_cfg.usage.files }} arquivos, contando versões anteriores e a lixeira). Livre no disco: <strong>{{ anexos_cfg.usage.free }}</strong>.</p>
-  {% if anexos_cfg.usage.low %}<p class="erro">O disco está com menos de 2 GB livres: o Hub não está recebendo arquivos até liberar espaço.</p>{% endif %}
-  <form method="post" action="/configuracoes/anexos" class="ficha">
-    <div>
-      <label for="pasta-anexos">Pasta dos anexos</label>
-      <input type="text" id="pasta-anexos" name="pasta" value="{{ anexos_cfg.folder }}" placeholder="{{ anexos_cfg.default_folder }}">
-      <p class="ajuda">Em branco, o Hub usa a pasta padrão ({{ anexos_cfg.default_folder }}). Pode ser uma pasta da rede. <strong>Ao trocar,</strong> copie antes o conteúdo da pasta antiga para a nova, senão os arquivos já anexados deixam de abrir.</p>
-    </div>
-    <div><button>Salvar</button></div>
-  </form>
-  <h3>Lixeira (últimos {{ anexos_cfg.trash_days }} dias)</h3>
-  {% if anexos_cfg.trash %}
-  <ul class="lista-anexos">
-    {% for a, d in anexos_cfg.trash %}
-    <li><div class="anexo-info"><span>{{ a.name }}</span><span class="ajuda">{{ a.size_text }} · de “{{ (d.title if can_see(d, user) else RESERVED_TEXT) if d else 'demanda excluída' }}” · removido em {{ a.deleted_at.strftime('%d/%m às %H:%M') }}</span></div>
-      <form method="post" action="/configuracoes/anexos/{{ a.id }}/restaurar"><button class="discreto">Restaurar</button></form></li>
-    {% endfor %}
-  </ul>
-  {% else %}<p class="ajuda">Nada na lixeira.</p>{% endif %}
-  <p class="ajuda">Depois de {{ anexos_cfg.trash_days }} dias o arquivo é apagado do disco na limpeza diária.</p>
 </section>
 
+<section class="config-topico" id="topico-dados" data-aba="dados" aria-label="Dados e arquivos">
 <form class="ficha cartao-form" method="post" action="/configuracoes/paineis" id="paineis">
   <h2>Painéis de dados</h2>
   {% if error_paineis %}<div class="erro" role="alert">{{ error_paineis }}</div>{% endif %}
@@ -236,6 +293,35 @@
   </div>
   <div><button>Salvar</button></div>
 </form>
+
+<section class="ficha cartao-form" id="anexos">
+  <h2>Anexos das demandas</h2>
+  {% if error_anexos %}<div class="erro" role="alert">{{ error_anexos }}</div>{% endif %}
+  {% if ok_anexos %}<div class="sucesso" role="status">{{ ok_anexos if ok_anexos is string else 'Salvo.' }}</div>{% endif %}
+  <p>Os anexos ocupam <strong>{{ anexos_cfg.usage.used }}</strong> ({{ anexos_cfg.usage.files }} arquivos, contando versões anteriores e a lixeira). Livre no disco: <strong>{{ anexos_cfg.usage.free }}</strong>.</p>
+  {% if anexos_cfg.usage.low %}<p class="erro">O disco está com menos de 2 GB livres: o Hub não está recebendo arquivos até liberar espaço.</p>{% endif %}
+  <form method="post" action="/configuracoes/anexos" class="ficha">
+    <div>
+      <label for="pasta-anexos">Pasta dos anexos</label>
+      <input type="text" id="pasta-anexos" name="pasta" value="{{ anexos_cfg.folder }}" placeholder="{{ anexos_cfg.default_folder }}">
+      <p class="ajuda">Em branco, o Hub usa a pasta padrão ({{ anexos_cfg.default_folder }}). Pode ser uma pasta da rede. <strong>Ao trocar,</strong> copie antes o conteúdo da pasta antiga para a nova, senão os arquivos já anexados deixam de abrir.</p>
+    </div>
+    <div><button>Salvar</button></div>
+  </form>
+  <h3>Lixeira (últimos {{ anexos_cfg.trash_days }} dias)</h3>
+  {% if anexos_cfg.trash %}
+  <ul class="lista-anexos">
+    {% for a, d in anexos_cfg.trash %}
+    <li><div class="anexo-info"><span>{{ a.name }}</span><span class="ajuda">{{ a.size_text }} · de “{{ (d.title if can_see(d, user) else RESERVED_TEXT) if d else 'demanda excluída' }}” · removido em {{ a.deleted_at.strftime('%d/%m às %H:%M') }}</span></div>
+      <form method="post" action="/configuracoes/anexos/{{ a.id }}/restaurar"><button class="discreto">Restaurar</button></form></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="ajuda">Nada na lixeira.</p>{% endif %}
+  <p class="ajuda">Depois de {{ anexos_cfg.trash_days }} dias o arquivo é apagado do disco na limpeza diária.</p>
+</section>
+</section>
+
+<section class="config-topico" id="topico-sistema" data-aba="sistema" aria-label="Zerar o histórico">
 <form class="ficha cartao-form zona-perigo" method="post" action="/configuracoes/zerar" id="zerar">
   <h2>🧹 Zerar o histórico</h2>
   {% if error_zerar %}<div class="erro" role="alert">{{ error_zerar }}</div>{% endif %}
@@ -262,4 +348,5 @@
   </div>
   <div><button class="perigo">Zerar o histórico</button></div>
 </form>
+</section>
 {% endblock %}

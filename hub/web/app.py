@@ -1821,6 +1821,18 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
 
     # ---------- configurações (administrador) ----------
 
+    # os tópicos (abas) de Configurações: depois de salvar, a página volta no tópico do formulário enviado
+    CONFIG_TABS = {"natal": ("natal",), "lareira": ("fundo",), "noel": ("noel", "renas"), "tv": ("som", ""),
+                   "dados": ("paineis", "drive", "pombo", "anexos"), "sistema": ("zerar",)}
+
+    def config_tab(ctx: dict) -> str | None:
+        for tab, forms in CONFIG_TABS.items():
+            for form in forms:
+                suffix = f"_{form}" if form else ""
+                if ctx.get(f"ok{suffix}") or ctx.get(f"error{suffix}"):
+                    return tab
+        return None
+
     def config_page(request: Request, user: Person, status_code: int = 200, **ctx) -> HTMLResponse:
         demands = all_demands(db)
         trash = [(a, demands.get(a.parent_id)) for a in anexos.trash(db, clock(), "demanda")]
@@ -1833,6 +1845,10 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
                     natal_faixas=natal.TRACKS, natal_ordens=natal.ORDERS, natal_intervalo_max=natal.GAP_MAX,
                     natal_onde=natal.SANTA_WHERE, natal_alturas=natal.SANTA_HEIGHTS, sons_aviso=natal.ALERT_SOUNDS,
                     natal_quem=natal.SANTA_WHO, natal_fundos=natal.BACKGROUNDS,
+                    lareira_tamanhos=natal.FIREPLACE_SIZES, lareira_fogos=natal.FIRE_LEVELS,
+                    lareira_posicoes=natal.FIREPLACE_POSITIONS, neve_niveis=natal.SNOW_LEVELS,
+                    renas_quantas=natal.REINDEER_COUNTS, renas_velocidades=natal.REINDEER_SPEEDS,
+                    renas_tamanhos=natal.REINDEER_SIZES, aba=ctx.pop("aba", None) or config_tab(ctx),
                     noel_limites={"min": natal.SANTA_MIN, "max": natal.SANTA_MAX}, natal_hoje=natal.is_on(db, clock().date()),
                     drive_limits={"min": drive.MINUTES_MIN, "max": drive.MINUTES_MAX}, pombo=pombo_config(db),
                     stale_limits={"min": STALE_MIN, "max": STALE_MAX},
@@ -1961,15 +1977,32 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
         return config_page(request, user, ok_noel="Salvo. A TV usa em até 5 segundos; no app, vale na próxima página.")
 
     @app.post("/configuracoes/natal/fundo")
-    def configuracoes_natal_fundo(request: Request, fundo: str = Form("alterna"), minutos: str = Form("")):
+    async def configuracoes_natal_fundo(request: Request):
+        user, stop = admin_only(request)
+        if stop:
+            return stop
+        form = await request.form()
+        get = lambda k, d="": str(form.get(k, d))  # noqa: E731
+        try:
+            natal.save_background(db, clock(), user, get("fundo", "alterna"), get("minutos"),
+                                  get("tamanho", "media"), get("fogo", "medio"), get("posicao", "auto"),
+                                  glow=bool(get("luz")), crackle=bool(get("estalos")), panels=bool(get("paineis")),
+                                  snow=get("neve", "media"))
+        except ValidationError as exc:
+            return config_page(request, user, 422, error_fundo=str(exc))
+        return config_page(request, user, ok_fundo=True)
+
+    @app.post("/configuracoes/natal/renas")
+    def configuracoes_natal_renas(request: Request, quantas: str = Form("3"), velocidade: str = Form("normal"),
+                                  tamanho: str = Form("medias"), nariz: str = Form("")):
         user, stop = admin_only(request)
         if stop:
             return stop
         try:
-            natal.save_background(db, clock(), user, fundo, minutos)
+            natal.save_reindeer(db, clock(), user, quantas, velocidade, tamanho, bool(nariz))
         except ValidationError as exc:
-            return config_page(request, user, 422, error_fundo=str(exc))
-        return config_page(request, user, ok_fundo=True)
+            return config_page(request, user, 422, error_renas=str(exc))
+        return config_page(request, user, ok_renas=True)
 
     @app.post("/configuracoes/natal/noel-agora")
     def configuracoes_natal_noel_agora(request: Request):
