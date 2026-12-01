@@ -6,6 +6,7 @@
 // - "vivo": o que mudou desde a última vez que a página apareceu brilha um instante (cartões do quadro,
 //   blocos da trilha); usado também pelo app.js na atualização de 10 s do quadro
 // - números que contam até o valor ([data-contar])
+// - tópicos de Configurações: uma aba por vez (sem o script, aparecem todos, um embaixo do outro)
 (function () {
   "use strict";
   const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -245,4 +246,57 @@
     }
   }
   contarTudo();
+  // ---------- tópicos (abas) de Configurações ----------
+  // Qual abre: o do endereço (#topico-natal, ou #pombo, que fica dentro de "Dados e arquivos"), senão o do
+  // formulário que acabou de ser salvo (o servidor manda), senão o último aberto neste PC, senão o primeiro.
+  const abas = document.querySelector(".config-abas");
+  if (abas) {
+    const links = [...abas.querySelectorAll("a[data-aba]")];
+    const topicos = [...document.querySelectorAll(".config-topico")];
+    const CHAVE_ABA = "hub-config-aba";
+    const existe = (nome) => topicos.some((t) => t.dataset.aba === nome);
+    function abrir(nome, foco) {
+      if (!existe(nome)) nome = topicos[0].dataset.aba;
+      for (const t of topicos) t.hidden = t.dataset.aba !== nome;
+      for (const a of links) {
+        const aqui = a.dataset.aba === nome;
+        a.setAttribute("aria-current", aqui ? "true" : "false");
+        if (aqui && foco) a.focus();
+      }
+      try { localStorage.setItem(CHAVE_ABA, nome); } catch (e) { /* sem armazenamento: vale até recarregar */ }
+    }
+    function doEndereco() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return null;
+      if (id.startsWith("topico-")) return id.slice(7);
+      const alvo = document.getElementById(id);
+      const topico = alvo && alvo.closest(".config-topico");
+      return topico ? topico.dataset.aba : null;
+    }
+    let guardada = null;
+    try { guardada = localStorage.getItem(CHAVE_ABA); } catch (e) { /* sem armazenamento */ }
+    const pedido = doEndereco();
+    abrir(pedido || abas.dataset.abaInicial || guardada || topicos[0].dataset.aba);
+    if (pedido && !location.hash.startsWith("#topico-")) {  // #pombo: abre o tópico e mostra o formulário
+      const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ block: "start" }));
+    } else if (pedido) requestAnimationFrame(() => window.scrollTo(0, 0));  // #topico-…: os tópicos ficam à vista
+    abas.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-aba]");
+      if (!a) return;
+      e.preventDefault();
+      abrir(a.dataset.aba);
+      history.replaceState(null, "", "#topico-" + a.dataset.aba);
+    });
+    abas.addEventListener("keydown", (e) => {  // setas esquerda e direita andam entre os tópicos
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const i = links.indexOf(document.activeElement);
+      if (i < 0) return;
+      const prox = links[(i + (e.key === "ArrowRight" ? 1 : links.length - 1)) % links.length];
+      abrir(prox.dataset.aba, true);
+      history.replaceState(null, "", "#topico-" + prox.dataset.aba);
+      e.preventDefault();
+    });
+    window.addEventListener("hashchange", () => { const n = doEndereco(); if (n) abrir(n); });
+  }
 })();
