@@ -1,6 +1,8 @@
 # Hub com IA: a demonstração
 
-Montei uma versão de demonstração do Hub com IA para apresentar a quem possa investir. Ela roda com uma empresa **fictícia**, a **Distribuidora Exemplo**, e nunca usa dados da Polybalas.
+Montei uma versão de demonstração do Hub com IA para mostrar o que ele faz com a ajuda de um modelo de linguagem: frases sobre os números na TV, uma análise automática a cada atualização das planilhas, perguntas em português e o boletim do dia. Ela roda com uma empresa **fictícia**, a **Distribuidora Exemplo**, e nunca usa dados reais.
+
+A IA é o **Claude**, da Anthropic, usado pela API com uma chave própria. Sem chave a demonstração também funciona, com frases prontas calculadas pelo Hub.
 
 ## Como abrir
 
@@ -10,7 +12,18 @@ Montei uma versão de demonstração do Hub com IA para apresentar a quem possa 
 
 A demonstração usa outra pasta de dados (`%LOCALAPPDATA%\Hub-demo`) e outra porta (8899). Dá para abrir junto com o Hub de verdade, sem mexer nele. Para começar do zero, feche o Hub da demonstração e apague a pasta `Hub-demo`.
 
-## A chave da IA
+## Como conseguir uma chave
+
+A API é paga por uso, com créditos pré-pagos. Uma apresentação inteira custa centavos de dólar.
+
+1. Crie uma conta em [platform.claude.com](https://platform.claude.com) (é separada da conta do Claude no navegador).
+2. Em **Settings → Billing**, clique em **Buy credits** e compre um valor pequeno (os créditos valem por um ano e não são reembolsáveis). Dá para ligar a recarga automática, mas para uma demonstração não precisa.
+3. Em **Settings → API keys**, clique em **Create key**, dê um nome (por exemplo, "Hub demonstração") e copie a chave na hora: ela começa com `sk-ant-` e só aparece uma vez.
+4. Se quiser um teto, procure em **Settings** a parte de limites da organização e defina um limite de gasto mensal.
+
+Guarde a chave como uma senha: quem tiver a chave gasta os seus créditos. Se ela vazar (num print, num e-mail, no GitHub), apague em **API keys** e crie outra. Mais detalhes na [ajuda da Anthropic sobre pagamento da API](https://support.claude.com/en/articles/8977456/how-do-i-pay-for-my-claude-api-usage).
+
+## A chave da IA no Hub
 
 Na página **Hub com IA**, em **Chave da IA**, cole a chave e clique em **Salvar e testar**. O Hub faz uma chamada mínima e diz se a chave funcionou ou por que foi recusada (vencida, sem internet, limite de uso).
 
@@ -44,6 +57,13 @@ Em **Configurações → Uso da IA** (só administradores, e só no modo demonst
 
 ## O que vai para a IA
 
-Só um **resumo em porcentagens**: financeiro e positivação do mês e do dia por pasta, Televendas e total, o % esperado até o dia, os fornecedores por pasta e os produtos foco. Nada de nomes de clientes, vendedores ou valores em reais. O modelo é o Claude Opus 5.5, com esforço baixo; cada análise custa alguns centavos de dólar.
+Só um **resumo em porcentagens**: financeiro e positivação do mês e do dia por pasta, Televendas e total, o % esperado até o dia, os fornecedores por pasta e os produtos foco. Nada de nomes de clientes, vendedores ou valores em reais. O modelo é o Claude Opus 5.5, com esforço baixo; cada análise custa por volta de um a três centavos de dólar.
 
-Por enquanto a IA **só liga no modo demonstração**. Usar com os dados reais da empresa depende da minha aprovação e da do gestor, e mesmo assim só com porcentagens.
+Por enquanto a IA **só liga no modo demonstração**. Usar com dados reais de uma empresa depende de aprovação da gestão, e mesmo assim só com porcentagens.
+
+## Perguntas comuns
+
+- **Precisa de internet?** Só para a IA. Sem internet, a página avisa e o Hub usa as frases prontas.
+- **A chave expirou ou foi recusada. E agora?** Crie outra em **API keys**, cole em **Chave da IA** e clique em **Salvar e testar**. A análise é refeita na hora.
+- **Dá para usar outra IA?** Hoje não: o Hub usa a biblioteca oficial da Anthropic. A troca ficaria toda em `hub/ia.py`.
+- **Como volto ao começo?** Em **Hub com IA**, clique em **Voltar ao começo do mês**. Para apagar tudo, feche o Hub da demonstração e apague a pasta `Hub-demo`.

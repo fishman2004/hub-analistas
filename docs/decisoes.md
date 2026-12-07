@@ -412,7 +412,7 @@ Ajustes de 23/10/2026, depois de usar as telas Rotinas e Trilha. Escolhas técni
 
 ## Hub com IA na demonstração (fase 30)
 
-7/12/2026: a ideia é mostrar o Hub com IA para quem possa investir, sem expor nada da empresa. Escolhas técnicas (posso trocar depois):
+7/12/2026: a ideia é mostrar o Hub com IA para quem se interessar, sem expor nada da empresa. Escolhas técnicas (posso trocar depois):
 
 - **Só no modo demonstração:** a IA liga com `HUB_DEMO=1`, que só o `demo.bat` define, numa pasta de dados e porta separadas (`Hub-demo`, 8899). O Hub de verdade não chama a IA e não mostra o menu.
 - **Dependência nova: `anthropic`** (a biblioteca oficial da API do Claude). Só tem pacotes prontos (wheels) para Windows, sem compilar nada, e é importada só quando a IA é usada. Entrou no `requirements.txt`; o `demo.bat` instala se faltar.

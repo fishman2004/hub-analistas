@@ -65,6 +65,7 @@ flowchart LR
 - **Prioridades por pasta e Assistente:** cada analista fica ligado às suas pastas (página **Pessoas**) e marca a prioridade do mês pasta por pasta; a página e a TV mostram quais pastas já concluíram e quais faltam. As **Metas do mês** ficam à parte, numa tabela com as etapas (enviar ao gerente, ajustes, devolução e upload) nas linhas e as pastas nas colunas. O papel **Assistente** (jovem aprendiz de meio período) pega demandas, tem jornada própria no banco de horas e não entra nas prioridades.
 - **Exportar em PDF:** na página **TV da sala**, qualquer tela (ou todas) sai num PDF igual à TV, para mandar a alguém, com a mesma regra da TV (painéis só em %).
 - **Pausar a TV:** um clique (ou Espaço) na própria TV pausa na tela atual. Pelo app, a página **TV da sala** pausa a TV da sala numa tela, troca de tela e retoma, ou abre qualquer tela só no seu PC. A pausa volta sozinha depois de 15 minutos.
+- **Hub com IA (demonstração):** o `demo.bat` abre o Hub com uma empresa fictícia e a IA escrevendo frases sobre os números na TV, uma análise a cada atualização das planilhas, respostas a perguntas em português e o boletim do dia. Funciona com uma chave da API do Claude (como conseguir em [docs/demo-ia.md](docs/demo-ia.md)) e, sem chave, com frases prontas.
 - **Tema de Natal:** de 1º de dezembro a 6 de janeiro (ou quando um administrador ligar), neve, luzinhas, Papai Noel passando, música de Natal na TV da sala e sinos nos avisos.
 - **A TV nunca rola:** uma coluna com mais demandas do que cabem passa as páginas sozinha, com um fade. Se o servidor cair, a TV mantém a última tela e avisa "sem atualização desde HH:MM".
 - Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
@@ -94,7 +95,7 @@ Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e u
 
 ### Demonstração com IA
 
-Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A chave da IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
+Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. Entre como **Ana Souza** (PIN `1234`) e abra **Dados → Hub com IA**. Para a IA escrever, cole uma chave da API do Claude na própria página (ela fica só no PC); sem chave, a demonstração usa frases prontas. Como conseguir a chave, quanto custa e o roteiro de apresentação estão em [docs/demo-ia.md](docs/demo-ia.md).
 
 ## Documentação
 
@@ -107,7 +108,7 @@ Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma 
 | [Painéis de dados](docs/paineis.md) | Quem exporta as planilhas: nomes, colunas e como o Hub calcula |
 | [PHD automático](docs/phd.md) | O PHD calculado da 8081, uma planilha por pasta, para o Pombo mandar no grupo |
 | [Base 8081 do Google Drive](docs/drive-8081.md) | Como o Hub baixa sozinho a 8081 que a automação salva no Drive (a ponte com chave) |
-| [Hub com IA (demonstração)](docs/demo-ia.md) | Quem vai apresentar: como abrir, a chave, o roteiro e o que vai para a IA |
+| [Hub com IA (demonstração)](docs/demo-ia.md) | Quem vai apresentar ou testar: como abrir, como conseguir a chave, o custo, o roteiro e o que vai para a IA |
 | [Limitações](docs/limitacoes.md) | Todos |
 | [Roadmap](docs/roadmap.md) | As fases da v2 (tema, PIN, gestor, TV em rotação, painéis, banco de horas, rotinas, prioridades do mês, Pombo) e da v3 |
 | [Plano da v3](docs/plano-v3.md) | As sugestões do gestor: pausa da TV, anexos, notas, calendário, modos da TV e PDF |
