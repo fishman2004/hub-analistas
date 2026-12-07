@@ -14,7 +14,7 @@ Há três jeitos de colocar os arquivos lá:
 
 A página **Painéis** mostra a pasta, se cada planilha foi lida (e quantas linhas), quando foi atualizada e o motivo de qualquer erro. Quando um arquivo muda, a TV atualiza em poucos segundos.
 
-## Os 6 arquivos
+## Os arquivos
 
 Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e a **primeira linha com conteúdo** como cabeçalho. Os nomes das colunas não precisam ter acento nem maiúsculas iguais ("META POSITIVAÇÃO" = "Meta positivacao"), e colunas a mais são ignoradas (e nem são guardadas). Exemplos com dados fictícios estão em [`tools/exemplos/`](../tools/exemplos).
 
@@ -25,6 +25,7 @@ Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e
 | `(BASE) - Produtos Focos KPI's` | `ID PRODUTO`, `PRODUTO FOCO` |
 | `(BASE) - Fornecedores Polybalas` | `ID FORNECEDOR`, `FORNECEDOR`, `FORNECEDOR II`, `PASTA` |
 | `(BASE) - Metas Polybalas - KPI's e Produtos Focos` | `ID` (do vendedor), `PRODUTO FOCO`, `CLASSIFICACAO`, `META`, `META II` |
+| `(BASE) - Metas Polybalas - Televendas` (opcional) | `PASTA`, `META` (financeiro do mês), `CARTEIRA` (meta de positivação): a meta do Televendas com os fornecedores de cada pasta. Sem ela, o Hub estima (ver "Televendas na TV") |
 | `(DADOS) - 8081 - Vendas` | `DATA PEDIDO`, `ID CLIENTE`, `ID PRODUTO`, `ID FORNECEDOR`, `VALOR`, `NOME RCA` e `NOME SUPERVISOR` (só para saber a pasta do vendedor) |
 
 **Formatos aceitos:**
@@ -69,11 +70,28 @@ Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e
 | **Metas do mês** | Evolução do financeiro total: cada barra é quanto aquele dia fez da meta do dia, e a linha é o mês acumulado comparado ao esperado até o dia (100% = no ritmo de fechar a meta), com o "mês X%" já feito na ponta. Depois, um cartão por pasta, de financeiro e de positivações, com a marca do esperado. | Totais, fornecedores e vendas lidas |
 | **Metas do dia** | Barras de financeiro e positivações do último dia com venda, por pasta, com a linha dos 100%. | as mesmas, e o último dia com venda não é domingo |
 | **Fornecedores** ("Fornecedores das pastas") | Uma barra por pasta e o total, com tudo o que saiu dos fornecedores da pasta (de qualquer equipe): à esquerda o financeiro do mês (cor = ritmo, com a marca do esperado), à direita o do dia. | fornecedores, metas por fornecedor e vendas lidas |
+| **Televendas por pasta** | O Televendas inteiro (TLV) e, por pasta, o que ele vendeu dos fornecedores dela: financeiro e positivação, no mês (cor = ritmo, com o esperado) e no dia. | Totais (com a linha TLV), fornecedores e vendas lidas |
+| **Televendas × pastas** | As pastas e o TLV ordenados pela positivação do mês (o TLV destacado), o financeiro na mesma ordem, o total, e duas roscas: a parte dos clientes positivados e do financeiro da Polybalas que passou pelo Televendas. | as mesmas |
+| **Televendas em destaque** | Frases curtas com um número grande, uma de cada vez. | as mesmas |
 | **Produtos foco** | Para cada produto foco, uma barra de positivação (META) e uma de financeiro (META II), do melhor para o pior, com o esperado. Se não couber, passa as páginas com fade. | produtos foco, metas dos produtos foco e vendas lidas |
 
 Todas mostram "atualizado às HH:MM" (pela data do arquivo) e o aviso **Dados desatualizados** quando a planilha não muda há mais horas do que o limite de Configurações (padrão 24).
 
 **Arquivo ausente ou com erro:** só as telas que dependem dele saem da rotação; o motivo aparece na página Painéis e vai para o `hub.log`. Nada derruba a TV.
+
+## Televendas na TV (fase 29)
+
+Notei que o Televendas está muito ativo na positivação, então criei telas só para ele.
+
+- **Região = pasta dos fornecedores.** O Televendas vende de todos os fornecedores; "o Televendas na pasta B" é tudo o que ele vendeu dos fornecedores da pasta B (planilha de fornecedores, `ID FORNECEDOR` → `PASTA`). Venda de fornecedor sem pasta conta só na linha TLV.
+- **TLV** (primeira linha) é tudo o que o Televendas vendeu, contra a META e a CARTEIRA da linha TLV da planilha Totais: o mesmo número do cartão TLV em Metas do mês.
+- **Positivação** é a contagem distinta de clientes em cada nível: o cliente que comprou pelo Televendas fornecedores das pastas A e B conta 1 na A, 1 na B e 1 no TLV.
+- **Metas por pasta:** vêm da planilha opcional `(BASE) - Metas Polybalas - Televendas` (`PASTA`, `META`, `CARTEIRA`). Sem ela, o Hub estima, e a tela avisa "Metas por pasta estimadas":
+  - financeiro: a META do TLV dividida pelo peso de cada pasta nas metas dos fornecedores (ou na META da pasta, se não houver metas por fornecedor);
+  - positivação: a CARTEIRA de cada pasta vezes a parte da carteira da Polybalas que é do Televendas (CARTEIRA do TLV ÷ CARTEIRA do PLB). Não dá para só dividir a carteira do TLV, porque o mesmo cliente conta em cada pasta de que comprou.
+- **Dia e cores:** como nas outras telas. No mês, a cor é o ritmo (realizado contra o esperado até hoje); no dia, o realizado contra a meta do dia (meta do mês ÷ dias de venda).
+- **Participação** (as roscas): clientes positivados pelo Televendas ÷ todos os clientes positivados no mês, e financeiro do Televendas ÷ financeiro de tudo. Só a porcentagem vai para a TV.
+- **Frases:** o Hub monta as frases com as porcentagens que já calculou (ritmo do mês, participação, meta do dia, melhor pasta, maior oportunidade, pastas no ritmo, posição entre as equipes e a distância para a Polybalas). Nada sai do PC da sala e nada depende de internet.
 
 ## Leitura com cache
 

@@ -59,10 +59,10 @@
     return trilho;
   }
 
-  // letra da pasta na cor padrão da empresa (tv.css: --pasta-A ...); o total, o Canal Farma e o Televendas (TLV) ficam neutros
+  // letra da pasta na cor padrão da empresa (tv.css: --pasta-A ...); o Televendas (TLV) em azul; o total e o Canal Farma neutros
   function letraPasta(pasta, texto) {
     const t = texto || pasta;
-    return el("div", "letra pasta-" + (/^[A-G]$/.test(pasta) ? pasta : "T") + (t.length > 1 ? " longa" : ""), t);
+    return el("div", "letra pasta-" + (/^[A-G]$/.test(pasta) ? pasta : pasta === "TLV" ? "TLV" : "T") + (t.length > 1 ? " longa" : ""), t);
   }
 
   window.HubPainel = { textoPct, svg, cabecalho, barra, letraPasta };
