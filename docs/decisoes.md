@@ -410,7 +410,7 @@ Ajustes de 23/10/2026, depois de usar as telas Rotinas e Trilha. Escolhas técni
 - **Lareira e renas (1º/12):** o fundo alterna entre a **neve** e uma **lareira** acesa (desenho próprio, com o fogo animado num canvas e a luz quente piscando), pelo relógio, a cada 3 minutos por padrão, então a TV e todos os PCs trocam juntos; dá para deixar só a neve ou só a lareira (Configurações → Fundo). Na TV a lareira fica no meio, embaixo, e os painéis ficam um pouco transparentes enquanto ela aparece (os cartões não, para continuar fácil de ler); no app, ela fica no canto de baixo. Nas passadas, **três renas sozinhas** revezam com o Papai Noel (Configurações → Papai Noel → Quem passa: revezando, só ele ou só as renas). Com "menos movimento", o fogo fica parado.
 - **Legibilidade:** as cores de status (na sala, reunião, pausa, fora, atrasada) não mudam. A neve cai **atrás** dos cartões. Com "menos movimento" no Windows, a neve fica parada, as luzes não piscam e o Papai Noel não passa. O PDF exportado da TV sai sem o tema.
 
-## Hub com IA na demonstração (fase 29)
+## Hub com IA na demonstração (fase 30)
 
 7/12/2026: a ideia é mostrar o Hub com IA para quem possa investir, sem expor nada da empresa. Escolhas técnicas (posso trocar depois):
 

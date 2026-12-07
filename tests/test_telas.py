@@ -37,6 +37,7 @@ PANELS = {"metas-mes": "20", "metas-dia": "15", "produtos-foco": "15", "forneced
           "agenda": "15",  # fase 13
           "rotinas-mes": "25",  # fase 19
           "trilhas": "25",  # fase 20
+          "televendas": "20", "televendas-comparativo": "15", "televendas-frases": "20",  # fase 29
           "destaques": "20"}  # Hub com IA (demonstração)
 
 

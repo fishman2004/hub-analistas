@@ -102,6 +102,46 @@ def _backup_loop(db_path: Path) -> None:
         time.sleep(BACKUP_EVERY_SECONDS)
 
 
+CODE_CHECK_SECONDS = 20
+VERSION_FILE = Path(__file__).with_name("__init__.py")
+
+
+def version_on_disk(path: Path = VERSION_FILE) -> str | None:
+    """A versão escrita no hub/__init__.py agora (pode ser mais nova que a carregada, se copiaram os arquivos)."""
+    import re
+
+    try:
+        m = re.search(r'__version__\s*=\s*"([^"]+)"', path.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def _watch_code(server, every: float = CODE_CHECK_SECONDS) -> None:
+    """Copiaram a versão nova por cima com o Hub aberto: o servidor velho não pode continuar servindo as páginas
+    novas (dava "Internal Server Error"). Ele para sozinho e o main() abre a versão nova no lugar."""
+    while not server.should_exit:
+        time.sleep(every)
+        found = version_on_disk()
+        if found and found != __version__:
+            time.sleep(5)  # espera a cópia dos arquivos terminar
+            log.warning("arquivos do Hub trocados (%s -> %s): reiniciando", __version__, found)
+            server.updated = True
+            server.should_exit = True
+            return
+
+
+def restart_new_version() -> None:
+    """Abre o Hub de novo (agora com o código novo), sem abrir outra janela da TV: a que está aberta continua."""
+    import os
+    import subprocess
+
+    env = {**os.environ, "HUB_SEM_TV": "1"}
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen([sys.executable, "-m", "hub"], cwd=Path(__file__).resolve().parent.parent, env=env,
+                     creationflags=flags, close_fds=True)
+
+
 def main() -> None:
     from .ia import is_demo
 
@@ -120,6 +160,9 @@ def main() -> None:
     if sock is None:
         open_tv(tv_url)  # já está rodando (a mesma versão): só mostra a TV
         return
+    import os
+
+    show_tv = os.environ.pop("HUB_SEM_TV", "") != "1"  # reiniciou sozinho: a TV já está aberta
 
     import uvicorn
 
@@ -140,13 +183,18 @@ def main() -> None:
     if not is_demo():  # a demonstração não baixa a 8081 do Drive nem gera PHD
         threading.Thread(target=drive_loop, args=(db.path,), daemon=True, name="drive").start()
         threading.Thread(target=phd_loop, args=(db.path,), daemon=True, name="phd").start()
-    threading.Timer(2.0, open_tv, args=(tv_url,)).start()
-    log.info("Hub iniciado na porta %s", PORT)
+    threading.Thread(target=_watch_code, args=(server,), daemon=True, name="atualizacao").start()
+    if show_tv:
+        threading.Timer(2.0, open_tv, args=(tv_url,)).start()
+    log.info("Hub %s iniciado na porta %s", __version__, PORT)
     try:
         server.run(sockets=[sock])
     except Exception:
         log.exception("o servidor parou")
         raise
+    if getattr(server, "updated", False):
+        sock.close()
+        restart_new_version()
 
 
 if __name__ == "__main__":

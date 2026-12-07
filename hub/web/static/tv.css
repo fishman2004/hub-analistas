@@ -231,6 +231,49 @@ body.exportar { height: auto; overflow: auto; display: block; padding: 0; }
 .linha-foco .cheio { border-radius: .45rem; }
 .linha-foco .pct { font-size: 2.1rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 
+/* ---------- Televendas (fase 29) ---------- */
+.tlv-bloco { flex: 1; }
+.tlv-colunas, .tlv-linha { display: grid; grid-template-columns: 6rem repeat(4, minmax(0, 1fr)); align-items: center; gap: 1.6rem; }
+.tlv-colunas h2 { margin: 0; }
+.tlv-linhas { gap: .5rem; }
+.tlv-linha .letra { font-size: 2rem; font-weight: 800; height: 3.2rem; }
+.tlv-linha .letra.longa { font-size: 1.5rem; letter-spacing: .04em; }
+.tlv-linha.total { padding-bottom: .5rem; border-bottom: .12rem solid var(--linha); }
+.tlv-celula { display: grid; grid-template-columns: 1fr 5.6rem; align-items: center; gap: .8rem; }
+.tlv-celula.sem-meta .trilho { opacity: .35; }
+.tlv-celula .trilho { height: 2rem; border-radius: .45rem; }
+.tlv-celula .cheio { border-radius: .45rem; }
+.tlv-celula .pct { font-size: 1.9rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.tlv-nota { margin: .6rem 0 0; font-size: 1.15rem; color: var(--suave); }
+.letra.pasta-TLV { background: var(--pausa) !important; color: #0e141a; }
+
+.tlv-comp { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr minmax(0, 22rem); gap: 1rem; }
+.tlv-comp .linha-pasta { grid-template-columns: 5.5rem 1fr 6.5rem; padding: .1rem .5rem; border-radius: .7rem; }
+.tlv-comp .linha-pasta .letra { font-size: 1.9rem; height: 3rem; }
+.tlv-comp .linha-pasta .letra.longa { font-size: 1.4rem; letter-spacing: .04em; }
+.tlv-comp .linha-pasta.tlv-linha-destaque { background: rgb(127 178 229 / 16%); box-shadow: 0 0 0 .15rem var(--pausa); }
+.tlv-comp .linha-pasta.total-fim { padding-top: .6rem; border-top: .12rem solid var(--linha); border-radius: 0; }
+.tlv-roscas { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 1rem; }
+.tlv-rosca { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem; }
+.tlv-rosca svg { width: 12rem; height: 12rem; }
+.tlv-rosca p { margin: 0; font-size: 1.3rem; color: var(--suave); max-width: 18rem; }
+.rosca-fundo { fill: none; stroke: var(--linha); stroke-width: 14; }
+.rosca-cheia { fill: none; stroke: var(--pausa); stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray .8s ease; }
+.rosca-pct { fill: var(--texto); font-size: 1.9rem; font-weight: 800; }
+
+.tlv-frases { flex: 1; justify-content: center; align-items: center; gap: 2rem; }
+.tlv-frase { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.4rem; max-width: 70rem;
+  transition: opacity .45s ease, transform .45s ease; }
+.tlv-frase.trocando { opacity: 0; transform: translateY(.8rem); }
+.tlv-destaque { font-size: 9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--pausa); }
+.tlv-texto { margin: 0; font-size: 3rem; line-height: 1.25; font-weight: 600; }
+.faixa-texto-bom .tlv-destaque { color: var(--bom); } .faixa-texto-atencao .tlv-destaque { color: var(--atencao); }
+.faixa-texto-alerta .tlv-destaque { color: var(--alerta); } .faixa-texto-critico .tlv-destaque { color: var(--critico); }
+.tlv-pontos { display: flex; align-items: center; gap: .7rem; }
+.tlv-pontos i { width: .9rem; height: .9rem; border-radius: 50%; background: var(--linha); }
+.tlv-pontos i.ativo { background: var(--pausa); }
+.tlv-pontos .pagina { margin-left: 1rem; font-size: 1.2rem; color: var(--suave); }
+
 /* ---------- rotinas (fase 7) ---------- */
 .cartao .rotina-hora { display: inline-flex; align-items: center; gap: .35rem; color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
 .cartao .rotina-hora svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--pausa); }

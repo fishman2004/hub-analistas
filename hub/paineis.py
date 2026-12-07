@@ -33,7 +33,8 @@ class Arquivo:
     base: str  # nome do arquivo sem a extensão
     label: str
     columns: dict[str, str]  # {chave interna: nome da coluna na planilha}
-    optional: bool = False  # lida e conferida, mas nenhuma tela depende dela (ainda)
+    optional: bool = False  # sem ela, as telas funcionam do mesmo jeito (ou com um valor estimado)
+    nota: str = ""  # o que acontece sem ela, para a página Painéis
 
 
 FILES = (
@@ -51,6 +52,11 @@ FILES = (
     Arquivo("vendas", "(DADOS) - 8081 - Vendas", "Vendas (8081)",
             {"data": "DATA PEDIDO", "cliente": "ID CLIENTE", "rca": "NOME RCA", "supervisor": "NOME SUPERVISOR",
              "produto": "ID PRODUTO", "fornecedor": "ID FORNECEDOR", "valor": "VALOR"}),
+    # metas do Televendas em cada pasta (dos fornecedores dela); sem a planilha, o Hub estima dividindo
+    # a meta do Televendas (linha TLV da planilha Totais) pelo peso de cada pasta nas metas
+    Arquivo("metas_tlv", "(BASE) - Metas Polybalas - Televendas", "Metas do Televendas por pasta",
+            {"pasta": "PASTA", "meta": "META", "carteira": "CARTEIRA"}, optional=True,
+            nota="Opcional: sem ela, as metas do Televendas em cada pasta são estimadas pelo peso da pasta nas metas."),
 )
 FILES_BY_KEY = {f.key: f for f in FILES}
 
@@ -166,7 +172,7 @@ def _parse(key: str, path: Path):
             if supplier and pasta:
                 out[supplier] = (normalize(r["grupo"] or r["nome"]), pasta)
         return out
-    if key == "totais":
+    if key in ("totais", "metas_tlv"):
         out = {}
         for r in rows:
             pasta = str(r["pasta"] or "").strip().upper()
@@ -419,6 +425,95 @@ def compute_focos(focos: dict, metas_kpi: list, vendas: list[Venda], hol=NO_HOLI
             "warnings": warnings}
 
 
+def _split(total: float, weights: dict[str, float]) -> dict[str, float]:
+    soma = sum(w for w in weights.values() if w > 0)
+    return {p: total * w / soma for p, w in weights.items() if w > 0} if soma > 0 else {}
+
+
+def compute_televendas(fornecedores: dict, totais: dict, vendas: list[Venda], metas_forn: dict | None = None,
+                       metas_tlv: dict | None = None, hol=NO_HOLIDAYS) -> dict | None:
+    """O Televendas em cada pasta: o que a equipe TLV vendeu dos fornecedores de cada pasta (ela vende de
+    todos), contra a meta do Televendas naquela pasta. Financeiro e positivação, no mês e no dia.
+
+    A meta de cada pasta vem da planilha "Metas Polybalas - Televendas" (PASTA, META, CARTEIRA). Sem
+    ela, é estimada e a tela avisa:
+    - financeiro: a META da linha TLV da planilha Totais dividida pelo peso de cada pasta (as metas dos
+      fornecedores da pasta, ou a META da pasta se não houver);
+    - positivação: a CARTEIRA de cada pasta vezes a fração da Polybalas que é do Televendas (CARTEIRA
+      do TLV / CARTEIRA do PLB). Não dá para dividir, porque o cliente conta em cada pasta de que comprou.
+
+    Positivação: clientes distintos que o Televendas positivou com fornecedores da pasta. No total do
+    Televendas o cliente conta uma vez só, mesmo comprando de várias pastas.
+    Volta None quando a planilha Totais não tem a linha TLV (não há meta para comparar).
+    """
+    if TLV not in totais:
+        return None
+    last, month, days, expected = _month(vendas, hol)
+    sales_day = is_sales_day(last, hol)
+    pastas = sorted(p for p in totais if p not in (TOTAL, TLV))
+
+    estimated = not metas_tlv
+    if metas_tlv:
+        meta_fin = {p: metas_tlv[p][0] for p in pastas if p in metas_tlv}
+        meta_pos = {p: metas_tlv[p][1] for p in pastas if p in metas_tlv}
+    else:
+        forn_weight: dict[str, float] = {}
+        for supplier, value in (metas_forn or {}).items():
+            info = fornecedores.get(supplier)
+            if info and info[1] in pastas:
+                forn_weight[info[1]] = forn_weight.get(info[1], 0) + value
+        if not any(v > 0 for v in forn_weight.values()):
+            forn_weight = {p: totais[p][0] for p in pastas}
+        meta_fin = _split(totais[TLV][0], forn_weight)
+        # positivação não se divide: o mesmo cliente conta em cada pasta de que comprou. O Televendas deve
+        # alcançar em cada pasta a mesma fração da carteira que ele tem na Polybalas inteira
+        company = totais[TOTAL][1] if TOTAL in totais else sum(totais[p][1] for p in totais if p != TOTAL)
+        reach = totais[TLV][1] / company if company > 0 else 0
+        meta_pos = {p: totais[p][1] * reach for p in pastas if totais[p][1] > 0}
+    meta_fin[TLV], meta_pos[TLV] = totais[TLV]
+
+    real_fin: dict[str, float] = {}
+    day_fin: dict[str, float] = {}
+    first_buy: dict[tuple, date] = {}
+    for v in month:
+        if v.equipe != TLV:
+            continue
+        info = fornecedores.get(v.fornecedor)
+        levels = (info[1], TLV) if info and info[1] in pastas else (TLV,)
+        for level in levels:
+            real_fin[level] = real_fin.get(level, 0) + v.valor
+            if v.dia == last:
+                day_fin[level] = day_fin.get(level, 0) + v.valor
+            key = (level, v.cliente)
+            if key not in first_buy or v.dia < first_buy[key]:
+                first_buy[key] = v.dia
+    real_pos: dict[str, int] = {}
+    day_pos: dict[str, int] = {}
+    for (level, _), first in first_buy.items():
+        real_pos[level] = real_pos.get(level, 0) + 1
+        day_pos[level] = day_pos.get(level, 0) + (first == last)
+
+    rows = []
+    for p in [TLV] + pastas:
+        row = {"pasta": p}
+        for name, real, today, meta in (("fin", real_fin, day_fin, meta_fin), ("pos", real_pos, day_pos, meta_pos)):
+            month_pct = pct(real.get(p, 0), meta.get(p, 0))
+            day_pct = pct(today.get(p, 0), meta.get(p, 0) / len(days)) if sales_day else None
+            row[name] = month_pct
+            row[name + "_tier"] = _pace_tier(month_pct, expected)
+            row[name + "_dia"] = day_pct
+            row[name + "_dia_tier"] = tier(day_pct)
+        rows.append(row)
+
+    # quanto do mês da Polybalas passou pelo Televendas (só a fração: nenhum valor sai daqui)
+    all_clients = {v.cliente for v in month}
+    tlv_clients = {v.cliente for v in month if v.equipe == TLV}
+    all_value = sum(v.valor for v in month)
+    share = {"pos": pct(len(tlv_clients), len(all_clients)), "fin": pct(real_fin.get(TLV, 0), all_value)}
+    return {"year": last.year, "month": last.month, "last_day": last, "expected": expected, "is_workday": sales_day,
+            "estimada": estimated, "regioes": rows, "participacao": share}
+
+
 # ---------- cache e situação dos arquivos ----------
 
 @dataclass
@@ -427,6 +522,7 @@ class FileStatus:
     label: str
     base: str
     optional: bool = False
+    nota: str = ""
     path: Path | None = None
     modified: datetime | None = None
     rows: int = 0
@@ -444,6 +540,7 @@ class Snapshot:
     metas: dict | None = None
     focos: dict | None = None
     fornecedores: dict | None = None
+    televendas: dict | None = None
     errors: list[str] = field(default_factory=list)
 
     def status(self, key: str) -> FileStatus:
@@ -457,6 +554,7 @@ class Snapshot:
 METAS_NEEDS = ("fornecedores", "totais", "vendas")
 FOCOS_NEEDS = ("focos", "metas_kpi", "vendas")
 FORN_NEEDS = ("fornecedores", "metas_forn", "vendas")
+TLV_NEEDS = ("fornecedores", "totais", "vendas")  # metas_forn e metas_tlv ajudam, mas não são obrigatórias
 BACKGROUND = True  # no Hub de verdade, a leitura roda numa linha separada; os testes desligam
 
 
@@ -515,7 +613,7 @@ class PanelStore:
         files, data = [], {}
         file_signatures, hol = signature
         for f, (key, path, mtime_ns, size) in zip(FILES, file_signatures):
-            status = FileStatus(f.key, f.label, f.base, f.optional)
+            status = FileStatus(f.key, f.label, f.base, f.optional, f.nota)
             files.append(status)
             if path is None:
                 status.error = "Arquivo não encontrado na pasta." if folder.is_dir() else "Não consegui abrir a pasta."
@@ -546,6 +644,9 @@ class PanelStore:
         if all(data.get(k) is not None for k in FORN_NEEDS):
             snap.fornecedores = self._safe(compute_fornecedores, data["fornecedores"], data["metas_forn"],
                                            data["vendas"], hol, snap)
+        if all(data.get(k) is not None for k in TLV_NEEDS):
+            snap.televendas = self._safe(compute_televendas, data["fornecedores"], data["totais"], data["vendas"],
+                                         data.get("metas_forn"), data.get("metas_tlv"), hol, snap)
         return snap
 
     @staticmethod
@@ -620,3 +721,125 @@ def tv_fornecedores(db: Database, now: datetime) -> dict | None:
         return None
     f = snap.fornecedores
     return {**_header(db, snap, f, FORN_NEEDS, now), "pastas": f["pastas"]}
+
+
+# ---------- Televendas na TV ----------
+
+def _ritmo(value: int | None, expected: int) -> int | None:
+    return round(value / expected * 100) if value is not None and expected else value
+
+
+def _tlv_header(db: Database, snap: Snapshot, now: datetime) -> dict:
+    t = snap.televendas
+    return {**_header(db, snap, t, TLV_NEEDS + (("metas_tlv",) if not t["estimada"] else ()), now),
+            "estimada": t["estimada"]}
+
+
+def tv_televendas(db: Database, now: datetime) -> dict | None:
+    """Televendas por pasta: barras do mês (cor = ritmo) e do dia, em financeiro e positivação."""
+    snap = store_for(db).get()
+    if snap is None or snap.televendas is None:
+        return None
+    t = snap.televendas
+    return {**_tlv_header(db, snap, now), "regioes": t["regioes"]}
+
+
+def _comparativo(snap: Snapshot) -> list[dict]:
+    m = snap.metas
+    expected = m["expected"]
+    fin = {c["pasta"]: c for c in m["financeiro"]["mes"]}
+    rows = []
+    for c in m["positivacao"]["mes"]:
+        f = fin.get(c["pasta"], {"pct": None, "tier": "sem-meta"})
+        rows.append({"pasta": c["pasta"], "pos": c["pct"], "pos_tier": c["tier"], "pos_ritmo": _ritmo(c["pct"], expected),
+                     "fin": f["pct"], "fin_tier": f["tier"], "fin_ritmo": _ritmo(f["pct"], expected)})
+    return rows
+
+
+def tv_televendas_comparativo(db: Database, now: datetime) -> dict | None:
+    """O Televendas lado a lado com as pastas e o total, ordenado pela positivação do mês."""
+    snap = store_for(db).get()
+    if snap is None or snap.televendas is None or snap.metas is None:
+        return None
+    rows = _comparativo(snap)
+    if not any(r["pasta"] == TLV for r in rows):
+        return None
+    teams = sorted((r for r in rows if r["pasta"] != TOTAL), key=lambda r: -(r["pos"] or 0))
+    total = [r for r in rows if r["pasta"] == TOTAL]
+    return {**_tlv_header(db, snap, now), "equipes": teams + total,
+            "participacao": snap.televendas["participacao"]}
+
+
+def televendas_frases(tlv: dict, rows: list[dict]) -> list[dict]:
+    """Frases curtas sobre o Televendas, montadas só com porcentagens (nunca valores nem nomes).
+
+    Cada frase tem o número em destaque, o texto e a cor da faixa. A ordem é a da tela.
+    """
+    expected = tlv["expected"]
+    me = tlv["regioes"][0]
+    frases = []
+
+    def add(destaque, texto, faixa="neutro"):
+        frases.append({"destaque": destaque, "texto": texto, "tier": faixa})
+
+    if me["pos"] is not None:
+        ritmo = _ritmo(me["pos"], expected)
+        como = "acima do ritmo" if ritmo >= 100 else "no caminho, perto do ritmo" if ritmo >= 90 else "abaixo do ritmo"
+        add(f"{me['pos']}%", f"da meta de positivação do mês já feita pelo Televendas: {como} "
+                             f"(o esperado até hoje era {expected}%).", me["pos_tier"])
+    if me["fin"] is not None:
+        add(f"{me['fin']}%", "da meta financeira do mês já feita pelo Televendas.", me["fin_tier"])
+    share = tlv["participacao"]
+    if share["pos"]:
+        um_em = max(1, round(100 / share["pos"]))
+        texto = (f"dos clientes positivados da Polybalas no mês compraram pelo Televendas"
+                 + (f": 1 em cada {um_em}." if um_em > 1 else "."))
+        add(f"{share['pos']}%", texto)
+    if share["fin"]:
+        add(f"{share['fin']}%", "de tudo o que a Polybalas vendeu no mês saiu pelo Televendas.")
+    if tlv["is_workday"] and me["pos_dia"] is not None:
+        dia = DIAS[tlv["last_day"].weekday()]
+        add(f"{me['pos_dia']}%", f"da meta de positivação do dia feita pelo Televendas ({dia}, {tlv['last_day']:%d/%m}).",
+            me["pos_dia_tier"])
+
+    regioes = [r for r in tlv["regioes"][1:] if r["pos"] is not None]
+    if len(regioes) >= 2:
+        best = max(regioes, key=lambda r: r["pos"])
+        worst = min(regioes, key=lambda r: r["pos"])
+        add(best["pasta"], f"é a pasta onde o Televendas mais avança: {best['pos']}% da meta de positivação do mês.",
+            best["pos_tier"])
+        if worst["pasta"] != best["pasta"]:
+            add(worst["pasta"], f"é a maior oportunidade do Televendas: {worst['pos']}% da meta de positivação "
+                                f"com os fornecedores dessa pasta.", worst["pos_tier"])
+        on_pace = sum(_ritmo(r["pos"], expected) >= 100 for r in regioes)
+        if on_pace:
+            add(f"{on_pace} de {len(regioes)}", "pastas com o Televendas no ritmo (ou acima) da meta de positivação.")
+
+    teams = [r for r in rows if r["pasta"] != TOTAL and r["pos"] is not None]
+    if any(r["pasta"] == TLV for r in teams) and len(teams) > 1:
+        teams.sort(key=lambda r: -r["pos"])
+        place = next(i for i, r in enumerate(teams) if r["pasta"] == TLV) + 1
+        add(f"{place}º", f"lugar do Televendas em positivação do mês, entre {len(teams)} equipes.",
+            "bom" if place == 1 else "neutro")
+        total = next((r for r in rows if r["pasta"] == TOTAL), None)
+        if total and total["pos"] is not None and me["pos"] is not None:
+            diff = me["pos"] - total["pos"]
+            if diff > 0:
+                add(f"+{diff} p.p.", f"é quanto o Televendas está à frente da Polybalas em positivação "
+                                     f"({me['pos']}% contra {total['pos']}%).", "bom")
+            elif diff < 0:
+                add(f"{diff} p.p.", f"é a distância do Televendas para a Polybalas em positivação "
+                                    f"({me['pos']}% contra {total['pos']}%).", "atencao")
+    return frases
+
+
+def tv_televendas_frases(db: Database, now: datetime) -> dict | None:
+    """Destaques do Televendas em frases, que passam uma a uma na TV."""
+    snap = store_for(db).get()
+    if snap is None or snap.televendas is None:
+        return None
+    rows = _comparativo(snap) if snap.metas is not None else []
+    frases = televendas_frases(snap.televendas, rows)
+    if not frases:
+        return None
+    return {**_tlv_header(db, snap, now), "frases": frases}
