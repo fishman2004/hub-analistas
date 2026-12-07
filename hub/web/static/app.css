@@ -177,6 +177,7 @@ input[type=password] { width: 100%; font: inherit; font-size: 1.3rem; letter-spa
 .tabela th { font-size: .85rem; color: var(--suave); font-weight: 600; }
 .tabela tr:last-child td { border-bottom: none; }
 .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela tr.grupo-telas th { padding-top: 14px; color: var(--texto); font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; }
 .tabela tr.atrasada td:first-child { box-shadow: inset 4px 0 0 var(--atraso); }
 .tabela .atraso, a.atraso { color: var(--atraso); font-weight: 600; }
 .etiqueta { background: var(--fundo); color: var(--suave); border-radius: 999px; padding: 0 8px; font-size: .8rem; }

@@ -80,6 +80,8 @@ Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e
 
 Todas mostram "atualizado às HH:MM" (pela data do arquivo) e o aviso **Dados desatualizados** quando a planilha não muda há mais horas do que o limite de Configurações (padrão 24).
 
+**Toda tela é uma opção.** Fora o Quadro, cada tela é ligada ou desligada em **Configurações → TV e avisos** (modo Padrão) e em **Modos da TV** (cada modo com a sua escolha). Lá as telas aparecem em grupos (Equipe, Vendas, Televendas, E-commerces, Integrações), com uma frase sobre cada uma. Desligar não apaga nada.
+
 **Arquivo ausente ou com erro:** só as telas que dependem dele saem da rotação; o motivo aparece na página Painéis e vai para o `hub.log`. Nada derruba a TV.
 
 ## Televendas na TV (fase 29)

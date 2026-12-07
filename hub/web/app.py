@@ -36,7 +36,8 @@ from ..prioridades import (DEFAULT_LIST, add_priority, by_folder, can_mark, can_
                            is_month, last_day, list_month, mark_done, month_label, month_of, parse_due_day, parse_steps,
                            past_months,
                            remove_priority, undo_done)
-from ..telas import MAX_SECONDS, MIN_SECONDS, PAGE_MAX, PAGE_MIN, rotation, save_screen_config, screen_config
+from ..telas import (MAX_SECONDS, MIN_SECONDS, PAGE_MAX, PAGE_MIN, SCREEN_HELP, rotation, save_screen_config,
+                     screen_config)
 from .. import tvcontrole
 
 HERE = Path(__file__).parent
@@ -55,6 +56,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
     templates = Jinja2Templates(directory=HERE / "templates")
     # ?v=versão nos arquivos estáticos: a TV não fica presa a um CSS/JS antigo depois de atualizar
     templates.env.globals["version"] = __version__
+    templates.env.globals["tela_info"] = lambda sid: SCREEN_HELP.get(sid, ("", ""))
     # tema de Natal (fase 27): o base.html pergunta se está ligado hoje para vestir o app
     templates.env.globals["natal_ligado"] = lambda: natal.is_on(db, clock().date())
     templates.env.globals["natal_noel_app"] = lambda: natal.santa_for(db, "app")

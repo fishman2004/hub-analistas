@@ -12,7 +12,7 @@
 
   <fieldset class="escolhas modo-telas">
     <legend>Telas, na ordem da rotação</legend>
-    <p class="ajuda">Ligue as telas do modo e use ↑ ↓ para mudar a ordem. Uma tela sem nada para mostrar (prazos, painéis sem planilha) fica de fora sozinha.</p>
+    <p class="ajuda">Ligue as telas do modo e use ↑ ↓ para mudar a ordem. Uma tela sem nada para mostrar (prazos, painéis sem planilha) fica de fora sozinha. Toda tela é opcional: este modo pode ter só o Televendas, só os e-commerces ou o que fizer sentido.</p>
     <table class="tabela">
       <thead><tr><th>Ligada</th><th>Tela</th><th>Segundos</th><th>Ordem</th></tr></thead>
       <tbody id="telas">
@@ -20,7 +20,7 @@
       <tr>
         <td><input type="hidden" name="tela" value="{{ s.id }}">
           <input type="checkbox" id="ligada_{{ s.id }}" name="ligada" value="{{ s.id }}" {% if s.enabled %}checked{% endif %} {% if v.is_default and s.id == 'quadro' %}checked onclick="return false" title="No Padrão, o Quadro fica sempre ligado"{% endif %}></td>
-        <td><label for="ligada_{{ s.id }}">{{ s.label }}</label></td>
+        <td><label for="ligada_{{ s.id }}">{{ s.label }}</label>{% set grupo, descricao = tela_info(s.id) %}{% if descricao %}<br><span class="ajuda">{{ grupo }} · {{ descricao }}</span>{% endif %}</td>
         <td><input type="number" name="segundos_{{ s.id }}" value="{{ s.seconds }}" min="{{ MIN }}" max="{{ MAX }}" required class="curto" aria-label="Segundos de {{ s.label }}"></td>
         <td class="sem-quebra"><button type="button" class="discreto mover" data-d="-1" aria-label="Subir {{ s.label }}">↑</button><button type="button" class="discreto mover" data-d="1" aria-label="Descer {{ s.label }}">↓</button></td>
       </tr>
