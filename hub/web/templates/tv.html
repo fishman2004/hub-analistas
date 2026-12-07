@@ -97,6 +97,29 @@
         <div class="bloco"><h2>Financeiro do dia</h2><div class="barras-pasta" data-serie="dia"></div></div>
       </div>
     </section>
+    <section class="tela painel" data-tela="televendas" aria-label="Televendas por pasta">
+      <header class="painel-topo"></header>
+      <div class="bloco tlv-bloco">
+        <div class="tlv-colunas"><span></span><h2>Financeiro · mês</h2><h2>Financeiro · dia</h2><h2>Positivação · mês</h2><h2>Positivação · dia</h2></div>
+        <div class="tlv-linhas barras-pasta"></div>
+        <p class="tlv-nota"></p>
+      </div>
+    </section>
+    <section class="tela painel" data-tela="televendas-comparativo" aria-label="Televendas e as pastas">
+      <header class="painel-topo"></header>
+      <div class="tlv-comp">
+        <div class="bloco"><h2>Positivação do mês · por equipe</h2><div class="barras-pasta" data-serie="pos"></div></div>
+        <div class="bloco"><h2>Financeiro do mês · por equipe</h2><div class="barras-pasta" data-serie="fin"></div></div>
+        <div class="bloco tlv-part"><h2>O Televendas na Polybalas</h2><div class="tlv-roscas"></div></div>
+      </div>
+    </section>
+    <section class="tela painel" data-tela="televendas-frases" aria-label="Televendas em destaque">
+      <header class="painel-topo"></header>
+      <div class="bloco tlv-frases">
+        <div class="tlv-frase"></div>
+        <div class="tlv-pontos"><span class="pagina"></span></div>
+      </div>
+    </section>
     <section class="tela" data-tela="envios" aria-label="Envios do dia">
       <header class="painel-topo"></header>
       <div class="bloco envios-bloco">
@@ -122,6 +145,9 @@
   <script src="/static/tv-telas/metas-dia.js?v={{ version }}"></script>
   <script src="/static/tv-telas/produtos-foco.js?v={{ version }}"></script>
   <script src="/static/tv-telas/fornecedores.js?v={{ version }}"></script>
+  <script src="/static/tv-telas/televendas.js?v={{ version }}"></script>
+  <script src="/static/tv-telas/televendas-comparativo.js?v={{ version }}"></script>
+  <script src="/static/tv-telas/televendas-frases.js?v={{ version }}"></script>
   <script src="/static/tv-telas/envios.js?v={{ version }}"></script>
 </body>
 </html>

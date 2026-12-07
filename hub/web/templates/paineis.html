@@ -23,7 +23,7 @@
     {% for f in snap.files %}
     <tr>
       <td><strong>{{ f.label }}</strong><br><span class="ajuda">{{ f.base }}</span></td>
-      <td>{% if f.ok %}<span class="ok">Lida ({{ f.rows }} linhas)</span>{% elif f.optional %}<span class="ajuda">{{ f.error }} Opcional: nenhuma tela usa ainda.</span>{% else %}<span class="falha">{{ f.error }}</span>{% endif %}</td>
+      <td>{% if f.ok %}<span class="ok">Lida ({{ f.rows }} linhas)</span>{% elif f.optional %}<span class="ajuda">{{ f.error }} {{ f.nota or "Opcional: nenhuma tela usa ainda." }}</span>{% else %}<span class="falha">{{ f.error }}</span>{% endif %}</td>
       <td>{{ f.modified.strftime('%d/%m %H:%M') if f.modified else '—' }}</td>
       {% if user.is_admin %}
       <td>
