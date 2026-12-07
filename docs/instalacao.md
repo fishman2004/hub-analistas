@@ -41,9 +41,9 @@ Para restaurar uma cópia:
 
 Extraia o ZIP novo por cima da pasta e rode `instalar.bat` de novo. Os dados ficam em `%LOCALAPPDATA%\Hub` e não são apagados.
 
-Não precisa fechar nada antes. Desde a 1.24.1, o Hub aberto confere a cada 20 segundos se os arquivos foram trocados; quando vê uma versão nova, ele se fecha e abre a nova sozinho, e a TV que já está aberta continua (fica uns segundos sem atualizar). O motivo do registro aparece no `hub.log`, em `%LOCALAPPDATA%\Hub`.
+Não precisa fechar nada antes. Desde a 1.25.1, o Hub aberto confere a cada 20 segundos se os arquivos foram trocados; quando vê uma versão nova, ele se fecha e abre a nova sozinho, e a TV que já está aberta continua (fica uns segundos sem atualizar). O motivo do registro aparece no `hub.log`, em `%LOCALAPPDATA%\Hub`.
 
-Se o Hub aberto for anterior à 1.24.1, ele ainda não sabe fazer isso: dou dois cliques em `iniciar.bat` (desde a 1.21.1 ele fecha a versão antiga e abre a nova) ou fecho o **pythonw.exe** no Gerenciador de Tarefas. Sem isso, o Hub antigo continua no ar servindo as páginas novas e a tela Entrar dá "Internal Server Error" nos outros PCs.
+Se o Hub aberto for anterior à 1.25.1, ele ainda não sabe fazer isso: dou dois cliques em `iniciar.bat` (desde a 1.21.1 ele fecha a versão antiga e abre a nova) ou fecho o **pythonw.exe** no Gerenciador de Tarefas. Sem isso, o Hub antigo continua no ar servindo as páginas novas e a tela Entrar dá "Internal Server Error" nos outros PCs.
 
 ## Desinstalar
 

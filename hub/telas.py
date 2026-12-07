@@ -14,7 +14,8 @@ from .calendario import tv_agenda
 from .db import Database, log_event
 from .demands import Demand, board, is_overdue, tv_card
 from .envios import tv_envios
-from .paineis import tv_focos, tv_fornecedores, tv_metas_dia, tv_metas_mes
+from .paineis import (tv_focos, tv_fornecedores, tv_metas_dia, tv_metas_mes, tv_televendas, tv_televendas_comparativo,
+                      tv_televendas_frases)
 from .people import Person, ValidationError, list_people
 from .prioridades import tv_prioridades
 from .rotinas_mes import tv_rotinas_mes
@@ -83,6 +84,10 @@ SCREENS: list[Screen] = [
     Screen("metas-dia", "Metas do dia", 15, tv_metas_dia),
     Screen("produtos-foco", "Produtos foco", 15, tv_focos),
     Screen("fornecedores", "Fornecedores", 15, tv_fornecedores),
+    # Televendas (fase 29): o TLV em cada pasta, comparado com as outras equipes, e destaques em frases
+    Screen("televendas", "Televendas por pasta", 20, tv_televendas),
+    Screen("televendas-comparativo", "Televendas × pastas", 15, tv_televendas_comparativo),
+    Screen("televendas-frases", "Televendas em destaque", 20, tv_televendas_frases),
     # envios do Pombo (fase 9): só entra com a pasta do histórico configurada e algum envio hoje
     Screen("envios", "Envios do dia", 15, tv_envios),
 ]
