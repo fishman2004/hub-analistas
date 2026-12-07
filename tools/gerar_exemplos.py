@@ -42,7 +42,11 @@ def _xlsx(path: Path, header: list[str], rows: list[list]) -> None:
     book.save(path)
 
 
-def generate(out: Path = OUT) -> None:
+def generate(out: Path = OUT, month_start: date = MONTH_START, last_day: date = LAST_DAY,
+             full_month: bool = False) -> None:
+    """Grava as 6 planilhas. Com full_month (o modo demonstração), sorteia o mês inteiro e grava as vendas
+    só até last_day: assim "avançar o dia" mostra mais vendas sem mudar as dos dias que já passaram, e as
+    porcentagens crescem como num mês de verdade (o ritmo de PACE vale para o fim do mês)."""
     rnd = random.Random(2026)
     out.mkdir(parents=True, exist_ok=True)
     name = lambda key, ext: out / (FILES_BY_KEY[key].base + ext)
@@ -94,7 +98,8 @@ def generate(out: Path = OUT) -> None:
 
     # vendas: pedidos sorteados e depois escalados para cada pasta chegar no ritmo de PACE
     clients = [(str(200000 + i), f"CLIENTE {i:04d}") for i in range(1, 2501)]
-    days = [MONTH_START + timedelta(n) for n in range((LAST_DAY - MONTH_START).days + 1)]
+    end = (month_start.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1) if full_month else last_day
+    days = [month_start + timedelta(n) for n in range((end - month_start).days + 1)]
     own_products = {p: [x for x in products if x[2][3] == p] for p in PASTAS}
     lines = []
     order = 31000000
@@ -119,8 +124,10 @@ def generate(out: Path = OUT) -> None:
         sold[group_of(line)] += line[10]
         reached[group_of(line)].add(line[7][0])
         reached["PLB"].add(line[7][0])
-    factor = {p: META_PASTA[p] * PACE[p] / sold[p] for p in sold}
-    carteira = {p: round(len(reached[p]) / POS_PACE[p]) for p in reached}
+    # no mês inteiro (demonstração), o ritmo vira o quanto cada pasta fecha da meta no último dia
+    month_end, pos_end = (1.9, 1.6) if full_month else (1, 1)
+    factor = {p: META_PASTA[p] * PACE[p] * month_end / sold[p] for p in sold}
+    carteira = {p: round(len(reached[p]) / min(.98, POS_PACE[p] * pos_end)) for p in reached}
     _xlsx(name("totais", ".xlsx"), ["PASTA", "META", "CARTEIRA"],
           [[p, META_PASTA[p], carteira.get(p, 120)] for p in META_PASTA] + [["PLB", sum(META_PASTA.values()), carteira["PLB"]]])
     with open(name("vendas", ".csv"), "w", newline="", encoding="cp1252") as f:
@@ -129,6 +136,8 @@ def generate(out: Path = OUT) -> None:
                     "ID CLIENTE", "CLIENTE", "ID PRODUTO", "NOME PRODUTO", "ID FORNECEDOR", "NOME FORNECEDOR",
                     "QTDE CX", "QTDE UND", "VALOR", "QTDE CX VENDIDA"])
         for sid, sname, sup, team, order, status, d, client, product, qty, value in lines:
+            if d > last_day:
+                continue  # demonstração: o resto do mês ainda "não aconteceu"
             value *= factor[team]
             br = lambda x: f"{x:.2f}".replace(".", ",")
             w.writerow([sid, sname, sup, order, status, d.strftime("%d/%m/%Y"), client[0], client[1], product[0],

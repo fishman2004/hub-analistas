@@ -54,13 +54,13 @@ FILES = (
     Arquivo("vendas", "(DADOS) - 8081 - Vendas", "Vendas (8081)",
             {"data": "DATA PEDIDO", "cliente": "ID CLIENTE", "rca": "NOME RCA", "supervisor": "NOME SUPERVISOR",
              "produto": "ID PRODUTO", "fornecedor": "ID FORNECEDOR", "valor": "VALOR"},
-            extra={"pedido": "NUMERO PEDIDO"}),  # o número do pedido liga a venda ao canal da 335 (fase 30)
+            extra={"pedido": "NUMERO PEDIDO"}),  # o número do pedido liga a venda ao canal da 335 (fase 31)
     # metas do Televendas em cada pasta (dos fornecedores dela); sem a planilha, o Hub estima dividindo
     # a meta do Televendas (linha TLV da planilha Totais) pelo peso de cada pasta nas metas
     Arquivo("metas_tlv", "(BASE) - Metas Polybalas - Televendas", "Metas do Televendas por pasta",
             {"pasta": "PASTA", "meta": "META", "carteira": "CARTEIRA"}, optional=True,
             nota="Opcional: sem ela, as metas do Televendas em cada pasta são estimadas pelo peso da pasta nas metas."),
-    # pedidos com o emitente (fase 30): diz por qual canal entrou cada pedido (ION, site, Reppos, Yalo...).
+    # pedidos com o emitente (fase 31): diz por qual canal entrou cada pedido (ION, site, Reppos, Yalo...).
     # Vem do sistema como texto separado por vírgula, sem cabeçalho; a leitura está em ecommerce.py
     Arquivo("pedidos", "(BASE) - 335 - Pedidos Polybalas", "Pedidos e canais (335)", {}, optional=True,
             nota="Opcional: sem ela, as telas de e-commerce ficam fora da rotação.",

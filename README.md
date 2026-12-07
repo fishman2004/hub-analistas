@@ -92,6 +92,10 @@ $env:HUB_DADOS = "$env:TEMP\hub-demo"
 
 Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e um histórico do Pombo **fictícios** numa pasta separada (PIN de todos: `1234`). O script se recusa a escrever sobre uma equipe de verdade.
 
+### Demonstração com IA
+
+Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A chave da IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
+
 ## Documentação
 
 | Documento | Para quem |
@@ -103,6 +107,7 @@ Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e u
 | [Painéis de dados](docs/paineis.md) | Quem exporta as planilhas: nomes, colunas e como o Hub calcula |
 | [PHD automático](docs/phd.md) | O PHD calculado da 8081, uma planilha por pasta, para o Pombo mandar no grupo |
 | [Base 8081 do Google Drive](docs/drive-8081.md) | Como o Hub baixa sozinho a 8081 que a automação salva no Drive (a ponte com chave) |
+| [Hub com IA (demonstração)](docs/demo-ia.md) | Quem vai apresentar: como abrir, a chave, o roteiro e o que vai para a IA |
 | [Limitações](docs/limitacoes.md) | Todos |
 | [Roadmap](docs/roadmap.md) | As fases da v2 (tema, PIN, gestor, TV em rotação, painéis, banco de horas, rotinas, prioridades do mês, Pombo) e da v3 |
 | [Plano da v3](docs/plano-v3.md) | As sugestões do gestor: pausa da TV, anexos, notas, calendário, modos da TV e PDF |

@@ -1,4 +1,4 @@
-# Roteiro de teste · Fase 30 · E-commerces
+# Roteiro de teste · Fase 31 · E-commerces
 
 Leva uns 10 minutos, com a TV da sala ligada e as planilhas dos painéis na pasta. Esta fase não muda o banco.
 

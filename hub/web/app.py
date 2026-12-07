@@ -18,7 +18,7 @@ from ..db import Database, events, first_event_day, log_event
 from ..demands import (CHANGES_SEP, COLUMN_LABELS, COLUMNS, FOLDERS, MAX_DETAILS, RESERVED_TEXT, all_demands, board,
                        can_remove_file, can_see, create_demand, delete_demand, ensure_demand, find_card, find_demand,
                        is_overdue, is_owner, move_demand, search_demands, toggle_folder, touch_demand, tv_card, update_demand)
-from .. import anexos, cadastro, calendario, celular, drive, modos, natal, notas, pastas, phd, rotinas_mes, trilha, zerar
+from .. import anexos, cadastro, calendario, celular, demo, drive, ia, modos, natal, notas, pastas, phd, rotinas_mes, trilha, zerar
 from ..people import (PALETTE, Person, ValidationError, add_person, deactivate_person, get_person, list_people,
                       update_person)
 from ..envios import (channel_text, count_text, history_folder, pombo_config, runs_of_day, save_pombo_config,
@@ -2027,6 +2027,80 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
         except ValidationError as exc:
             return config_page(request, user, 422, error_som=str(exc))
         return config_page(request, user, ok_som=True)
+
+    # ---------- Hub com IA (modo demonstração) ----------
+
+    templates.env.globals["ia_demo"] = ia.is_demo
+
+    def ia_page(request: Request, user: Person, status_code: int = 200, **ctx) -> HTMLResponse:
+        if not ia.is_demo():
+            return page(request, "sem-permissao.html", user, 404,
+                        message="O Hub com IA só abre no modo demonstração (demo.bat), com dados fictícios.")
+        analysis = ia.analyst_for(db).get(clock())
+        return page(request, "ia.html", user, status_code, analysis=analysis, empresa=demo.COMPANY,
+                    demo_day=demo.current_day(db), key_masked=ia.masked(ia.read_key()), key_file=ia.key_path(), **ctx)
+
+    @app.get("/ia", response_class=HTMLResponse)
+    def ia_inicio(request: Request):
+        user = me(request)
+        return to_login() if user is None else ia_page(request, user)
+
+    @app.post("/ia/perguntar", response_class=HTMLResponse)
+    def ia_perguntar(request: Request, pergunta: str = Form("")):
+        user = me(request)
+        if user is None:
+            return to_login()
+        if not ia.is_demo():
+            return ia_page(request, user)
+        if not pergunta.strip():
+            return ia_page(request, user, 422, error="Escreva uma pergunta.")
+        answer, source = ia.analyst_for(db).answer(pergunta)
+        return ia_page(request, user, question=pergunta, answer=answer, answer_source=source)
+
+    @app.post("/ia/avancar")
+    def ia_avancar(request: Request):
+        user = me(request)
+        if user is None:
+            return to_login()
+        if not ia.is_demo():
+            return ia_page(request, user)
+        moved, message = demo.advance(db, clock())
+        return ia_page(request, user, 200 if moved else 422, **({"ok": message} if moved else {"error": message}))
+
+    @app.post("/ia/recomecar")
+    def ia_recomecar(request: Request):
+        user = me(request)
+        if user is None:
+            return to_login()
+        if not ia.is_demo():
+            return ia_page(request, user)
+        return ia_page(request, user, ok=demo.reset(db, clock()))
+
+    @app.post("/ia/chave")
+    def ia_chave(request: Request, chave: str = Form("")):
+        user, stop = admin_only(request)
+        if stop:
+            return stop
+        if not ia.is_demo():
+            return ia_page(request, user)
+        ia.save_key(chave)
+        ia.analyst_for(db).refresh()
+        if not chave.strip():
+            return ia_page(request, user, ok="Chave apagada. O Hub volta para as frases prontas.")
+        worked, message = ia.test_key(chave.strip())
+        return ia_page(request, user, 200 if worked else 422, **({"ok": message} if worked else {"error": message}))
+
+    @app.post("/ia/testar")
+    def ia_testar(request: Request):
+        user, stop = admin_only(request)
+        if stop:
+            return stop
+        if not ia.is_demo():
+            return ia_page(request, user)
+        worked, message = ia.test_key(ia.read_key())
+        if worked:
+            ia.analyst_for(db).refresh()
+        return ia_page(request, user, 200 if worked else 422, **({"ok": message} if worked else {"error": message}))
 
     # ---------- painéis de dados ----------
 

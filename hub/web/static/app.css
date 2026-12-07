@@ -733,3 +733,15 @@ a.rm-num:hover, a.rm-num[aria-current] { background: var(--fundo); border-color:
   .config-abas { flex-wrap: nowrap; overflow-x: auto; position: static; scrollbar-width: none; }
   .config-abas a { padding: 7px 10px; }
 }
+
+/* Hub com IA (modo demonstração) */
+.selo-demo { font-size: .9rem; font-weight: 600; vertical-align: middle; background: #2a3550; color: #c9d6ff; border-radius: 1rem; padding: .2rem .7rem; }
+.ia-pergunta { display: flex; gap: .6rem; flex-wrap: wrap; }
+.ia-pergunta input { flex: 1 1 20rem; }
+.ia-resposta { margin-top: .8rem; padding: .8rem 1rem; border-left: .3rem solid #7c9cff; background: rgba(124, 156, 255, .08); border-radius: .4rem; }
+.ia-destaques li { margin: .3rem 0; }
+.ia-boletins { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem; }
+.ia-zap { background: #dcf8c6; color: #111; border-radius: .7rem .7rem .7rem .15rem; padding: .6rem .8rem .4rem; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.ia-zap p { margin: .3rem 0; }
+.ia-zap-hora { display: block; text-align: right; font-size: .75rem; color: #667; }
+.linha-botoes { display: inline-block; margin: .3rem .4rem .3rem 0; }

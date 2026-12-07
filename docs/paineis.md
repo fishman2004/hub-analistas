@@ -96,7 +96,7 @@ Notei que o Televendas está muito ativo na positivação, então criei telas s�
 - **Participação** (as roscas): clientes positivados pelo Televendas ÷ todos os clientes positivados no mês, e financeiro do Televendas ÷ financeiro de tudo. Só a porcentagem vai para a TV.
 - **Frases:** o Hub monta as frases com as porcentagens que já calculou (ritmo do mês, participação, meta do dia, melhor pasta, maior oportunidade, pastas no ritmo, posição entre as equipes e a distância para a Polybalas). Nada sai do PC da sala e nada depende de internet.
 
-## E-commerces na TV (fase 30)
+## E-commerces na TV (fase 31)
 
 Eu queria ver como estão as vendas nos e-commerces da Polybalas: o site (polybalas.com.br), a Reppos e a Yalo (Nova Liz, o e-commerce da Mondelez).
 

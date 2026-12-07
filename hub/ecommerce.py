@@ -1,4 +1,4 @@
-"""Vendas por canal e e-commerces (fase 30): por onde entrou cada pedido do mês.
+"""Vendas por canal e e-commerces (fase 31): por onde entrou cada pedido do mês.
 
 A 335 ("(BASE) - 335 - Pedidos Polybalas.TXT") diz quem emitiu cada pedido. Pelo emitente sai o canal:
 

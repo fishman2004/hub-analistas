@@ -1,4 +1,4 @@
-// Tela "E-commerces" (fase 30): por onde entrou o financeiro do mês e do dia (site, Reppos, Yalo, ION,
+// Tela "E-commerces" (fase 31): por onde entrou o financeiro do mês e do dia (site, Reppos, Yalo, ION,
 // Televendas e digitados), quanto o e-commerce pesa em cada pasta e a evolução do mês. Não há meta:
 // as barras são a parte de cada canal no total. Só porcentagens.
 (function () {

@@ -1,4 +1,4 @@
-// Telas de frases: "Televendas em destaque" (fase 29) e "E-commerce em destaque" (fase 30). Frases curtas,
+// Telas de frases: "Televendas em destaque" (fase 29) e "E-commerce em destaque" (fase 31). Frases curtas,
 // uma de cada vez, com fade (a TV nunca rola). As frases vêm prontas do servidor, só com porcentagens.
 (function () {
   "use strict";

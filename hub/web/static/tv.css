@@ -274,7 +274,7 @@ body.exportar { height: auto; overflow: auto; display: block; padding: 0; }
 .tlv-pontos i.ativo { background: var(--pausa); }
 .tlv-pontos .pagina { margin-left: 1rem; font-size: 1.2rem; color: var(--suave); }
 
-/* ---------- E-commerces (fase 30) ---------- */
+/* ---------- E-commerces (fase 31) ---------- */
 /* cores dos canais: os três e-commerces com cores próprias (validadas para daltonismo no fundo escuro);
    ION, Televendas e digitados em tons neutros, porque o foco da tela são os e-commerces */
 .canal-site, .canal-ecom { background: #338ced; fill: #338ced; }
@@ -702,3 +702,14 @@ body.exportar .tela.ativa { animation: none; }  /* PDF: nada pela metade */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Destaque do dia (Hub com IA, modo demonstração) */
+.destaques { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-height: 0; overflow: hidden; }
+.destaque { display: flex; align-items: center; gap: 1.4rem; background: var(--cartao); border-radius: .9rem; padding: 1rem 1.6rem;
+  border-left: .45rem solid #7c9cff; opacity: 0; animation: destaque-entra .7s ease-out forwards; animation-delay: var(--atraso, 0s); }
+.destaque-num { flex: none; width: 2.8rem; height: 2.8rem; border-radius: 50%; display: grid; place-items: center;
+  background: #2a3550; color: #c9d6ff; font-weight: 700; font-size: 1.4rem; }
+.destaque-texto { margin: 0; font-size: 2rem; line-height: 1.25; }
+.destaque-fonte { font-size: 1.3rem; color: #c9d6ff; }
+@keyframes destaque-entra { from { opacity: 0; transform: translateY(.8rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .destaque { animation: none; opacity: 1; } }

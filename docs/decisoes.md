@@ -409,3 +409,15 @@ Ajustes de 23/10/2026, depois de usar as telas Rotinas e Trilha. Escolhas técni
 - **Guizos do Papai Noel:** desligados por padrão (com a música tocando, embolavam); quem quiser liga em Configurações → Papai Noel, e eles chegam e vão embora devagar, sem as notas de metal, com a música abaixando um pouco.
 - **Lareira e renas (1º/12):** o fundo alterna entre a **neve** e uma **lareira** acesa (desenho próprio, com o fogo animado num canvas e a luz quente piscando), pelo relógio, a cada 3 minutos por padrão, então a TV e todos os PCs trocam juntos; dá para deixar só a neve ou só a lareira (Configurações → Fundo). Na TV a lareira fica no meio, embaixo, e os painéis ficam um pouco transparentes enquanto ela aparece (os cartões não, para continuar fácil de ler); no app, ela fica no canto de baixo. Nas passadas, **três renas sozinhas** revezam com o Papai Noel (Configurações → Papai Noel → Quem passa: revezando, só ele ou só as renas). Com "menos movimento", o fogo fica parado.
 - **Legibilidade:** as cores de status (na sala, reunião, pausa, fora, atrasada) não mudam. A neve cai **atrás** dos cartões. Com "menos movimento" no Windows, a neve fica parada, as luzes não piscam e o Papai Noel não passa. O PDF exportado da TV sai sem o tema.
+
+## Hub com IA na demonstração (fase 30)
+
+7/12/2026: a ideia é mostrar o Hub com IA para quem possa investir, sem expor nada da empresa. Escolhas técnicas (posso trocar depois):
+
+- **Só no modo demonstração:** a IA liga com `HUB_DEMO=1`, que só o `demo.bat` define, numa pasta de dados e porta separadas (`Hub-demo`, 8899). O Hub de verdade não chama a IA e não mostra o menu.
+- **Dependência nova: `anthropic`** (a biblioteca oficial da API do Claude). Só tem pacotes prontos (wheels) para Windows, sem compilar nada, e é importada só quando a IA é usada. Entrou no `requirements.txt`; o `demo.bat` instala se faltar.
+- **O que vai para a IA:** um resumo em porcentagens montado a partir dos painéis (`hub/ia.py`, `summary`). Nunca a 8081, nomes de clientes ou vendedores, nem valores em reais.
+- **Modelo:** Claude Opus 5.5 com esforço baixo e resposta em JSON com formato fixo (destaques, análise, boletins). Uma análise por atualização das planilhas, numa linha separada: a TV nunca espera.
+- **Sem chave ou com erro:** frases prontas calculadas dos mesmos números, com o motivo na página (chave recusada, sem internet, limite). A demonstração nunca trava.
+- **Chave:** num arquivo do PC (`chave-ia.txt`) ou na variável `ANTHROPIC_API_KEY`; a página mostra só o começo e o fim.
+- **Avançar o dia:** `tools/gerar_exemplos.py` ganhou o modo "mês inteiro": sorteia o mês todo com a mesma semente e grava só até o dia escolhido. Os dias que já passaram não mudam e as porcentagens crescem como num mês de verdade. Na demonstração, os modos com regra (Início de mês etc.) ficam desligados para todos os painéis aparecerem.

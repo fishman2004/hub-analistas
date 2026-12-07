@@ -1,4 +1,4 @@
-"""Fase 30: vendas por canal e e-commerces, com a 335 (emitente de cada pedido) ligada à 8081."""
+"""Fase 31: vendas por canal e e-commerces, com a 335 (emitente de cada pedido) ligada à 8081."""
 
 import json
 from datetime import date

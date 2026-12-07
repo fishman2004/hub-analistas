@@ -15,6 +15,7 @@ from .db import Database, log_event
 from .demands import Demand, board, is_overdue, tv_card
 from .ecommerce import tv_ecommerce, tv_ecommerce_frases
 from .envios import tv_envios
+from .ia import tv_destaques
 from .paineis import (tv_focos, tv_fornecedores, tv_metas_dia, tv_metas_mes, tv_televendas, tv_televendas_comparativo,
                       tv_televendas_frases)
 from .people import Person, ValidationError, list_people
@@ -89,11 +90,13 @@ SCREENS: list[Screen] = [
     Screen("televendas", "Televendas por pasta", 20, tv_televendas),
     Screen("televendas-comparativo", "Televendas × pastas", 15, tv_televendas_comparativo),
     Screen("televendas-frases", "Televendas em destaque", 20, tv_televendas_frases),
-    # e-commerces (fase 30): por onde entrou o financeiro (site, Reppos, Yalo, ION...), pela 335 ligada à 8081
+    # e-commerces (fase 31): por onde entrou o financeiro (site, Reppos, Yalo, ION...), pela 335 ligada à 8081
     Screen("ecommerce", "E-commerces", 20, tv_ecommerce),
     Screen("ecommerce-frases", "E-commerce em destaque", 20, tv_ecommerce_frases),
     # envios do Pombo (fase 9): só entra com a pasta do histórico configurada e algum envio hoje
     Screen("envios", "Envios do dia", 15, tv_envios),
+    # Hub com IA (modo demonstração): frases sobre os números, escritas pela IA a cada atualização das planilhas
+    Screen("destaques", "Destaque do dia", 20, tv_destaques),
 ]
 SCREEN_IDS = {s.id for s in SCREENS}
 
