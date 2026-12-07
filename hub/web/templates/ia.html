@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set active = 'ia' %}
+{% block title %}Hub com IA · Hub dos Analistas{% endblock %}
+{% block main %}
+<h1>Hub com IA <span class="selo-demo">demonstração · {{ empresa }}</span></h1>
+{% if error %}<div class="erro" role="alert">{{ error }}</div>{% endif %}
+{% if ok %}<div class="sucesso" role="status">{{ ok }}</div>{% endif %}
+<p class="ajuda">Tudo aqui usa dados <strong>fictícios</strong>. Para a IA vai só um resumo em porcentagens (pastas, Televendas, fornecedores e produtos foco), nunca nomes de clientes ou valores em reais.</p>
+
+<section class="ficha cartao-form largo">
+  <h2>Situação</h2>
+  {% if analysis %}
+  <p>{% if analysis.fonte == 'ia' %}<span class="ok">✦ Análise escrita pela IA</span>{% else %}<span class="falha">Frases prontas do Hub (sem IA)</span>{% endif %}
+     · dados até {{ analysis.summary.ultimo_dia }} · feita às {{ analysis.quando.strftime('%H:%M') }}</p>
+  {% if analysis.aviso %}<div class="aviso" role="status">{{ analysis.aviso }}</div>{% endif %}
+  {% else %}
+  <p class="ajuda">A análise está sendo preparada. Esta página se atualiza sozinha em alguns segundos.</p>
+  <meta http-equiv="refresh" content="5">
+  {% endif %}
+  <p>Dia da demonstração: <strong>{{ demo_day.strftime('%d/%m') if demo_day else '—' }}</strong></p>
+  <form class="linha-botoes" method="post" action="/ia/avancar"><button>Avançar o dia ▶</button></form>
+  <form class="linha-botoes" method="post" action="/ia/recomecar"><button class="secundario">Voltar ao começo do mês</button></form>
+  <p class="ajuda">"Avançar o dia" grava a 8081 fictícia com mais um dia de vendas, como uma atualização de planilha: os painéis da TV, os destaques e a análise se refazem sozinhos.</p>
+</section>
+
+{% if analysis %}
+<section class="ficha cartao-form largo">
+  <h2>Análise automática</h2>
+  <p>{{ analysis.analise }}</p>
+  <h3>Destaques que vão para a TV</h3>
+  <ol class="ia-destaques">{% for f in analysis.destaques %}<li>{{ f }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+
+<section class="ficha cartao-form largo" id="pergunte">
+  <h2>Pergunte ao Hub</h2>
+  <form method="post" action="/ia/perguntar#pergunte" class="ia-pergunta">
+    <input type="text" name="pergunta" maxlength="300" required value="{{ question or '' }}"
+           placeholder="Ex.: Como o Televendas está comparado às pastas?" aria-label="Pergunta">
+    <button>Perguntar</button>
+  </form>
+  <p class="ajuda">Ideias: "Qual pasta está mais longe do ritmo?", "Como estão os produtos foco?", "O que devo cobrar hoje?"</p>
+  {% if answer %}<div class="ia-resposta"><p>{{ answer }}</p><p class="ajuda">{{ '✦ resposta da IA' if answer_source == 'ia' else 'resposta pronta do Hub (sem IA)' }}</p></div>{% endif %}
+</section>
+
+{% if analysis and analysis.boletins %}
+<section class="ficha cartao-form largo">
+  <h2>Boletim do dia (prévia do WhatsApp)</h2>
+  <p class="ajuda">Na versão completa, o Pombo envia um texto destes para o grupo de cada equipe.</p>
+  <div class="ia-boletins">
+    {% for b in analysis.boletins %}
+    <div class="ia-zap"><strong>{{ b.equipe }}</strong><p>{{ b.texto }}</p><span class="ia-zap-hora">{{ analysis.quando.strftime('%H:%M') }} ✓✓</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if user.is_admin %}
+<section class="ficha cartao-form largo">
+  <h2>Chave da IA</h2>
+  <p>Chave atual: <strong>{{ key_masked or 'nenhuma' }}</strong></p>
+  <form method="post" action="/ia/chave" class="ia-pergunta" autocomplete="off">
+    <input type="password" name="chave" placeholder="Cole a chave aqui (sk-ant-...)" aria-label="Chave da IA">
+    <button>Salvar e testar</button>
+  </form>
+  <form method="post" action="/ia/testar" class="linha-botoes"><button class="secundario">Testar a chave salva</button></form>
+  <p class="ajuda">A chave fica só neste PC, no arquivo <code class="caminho">{{ key_file }}</code>. Ela nunca vai para o GitHub, para a TV ou para o celular. Salvar em branco apaga a chave.</p>
+</section>
+{% endif %}
+{% endblock %}
