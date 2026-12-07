@@ -24,13 +24,16 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from .db import Database
+from .db import Database, get_setting, put_setting
 from .paineis import MESES, TLV, TOTAL, store_for
 from .paths import data_dir
 
 log = logging.getLogger("hub.ia")
 
 MODEL = "claude-opus-5-5"
+PRICE_IN, PRICE_OUT = 4.0, 20.0  # US$ por milhão de tokens (entrada, saída) do Claude Opus 5.5, tabela de nov/2026
+SETTING_USAGE = "ia.uso"
+USAGE_DAYS = 62  # guarda uns dois meses de contagem
 KEY_FILE = "chave-ia.txt"
 MAX_QUESTION = 300
 
@@ -183,6 +186,56 @@ def local_answer(s: dict, question: str) -> str:
             "\"Como está a pasta C?\". " + local_analysis(s))
 
 
+# ---------- contador de uso (Configurações → IA, só administradores) ----------
+
+_usage_lock = threading.Lock()
+
+
+def record_usage(db: Database | None, when: datetime, kind: str, tokens_in: int = 0, tokens_out: int = 0,
+                 failed: bool = False) -> None:
+    """Soma uma chamada no contador do dia (na tabela settings, sem migração)."""
+    if db is None:
+        return
+    with _usage_lock:
+        raw = get_setting(db, SETTING_USAGE)
+        data = json.loads(raw) if raw else {}
+        day = data.setdefault(when.date().isoformat(), {})
+        day["chamadas"] = day.get("chamadas", 0) + 1
+        day["falhas"] = day.get("falhas", 0) + int(failed)
+        day["entrada"] = day.get("entrada", 0) + tokens_in
+        day["saida"] = day.get("saida", 0) + tokens_out
+        day.setdefault("tipos", {})[kind] = day.get("tipos", {}).get(kind, 0) + 1
+        day["ultima"] = when.strftime("%H:%M")
+        data = dict(sorted(data.items())[-USAGE_DAYS:])
+        with db.connect() as conn:
+            put_setting(conn, SETTING_USAGE, json.dumps(data))
+
+
+def cost(tokens_in: int, tokens_out: int) -> float:
+    return tokens_in / 1e6 * PRICE_IN + tokens_out / 1e6 * PRICE_OUT
+
+
+KIND_LABELS = {"analise": "Análises automáticas", "pergunta": "Perguntas", "teste": "Testes da chave"}
+
+
+def usage(db: Database, today) -> dict:
+    """O que a tela de Configurações mostra: hoje, o mês e os últimos dias com uso."""
+    raw = get_setting(db, SETTING_USAGE)
+    data = json.loads(raw) if raw else {}
+
+    def total(days: list[dict]) -> dict:
+        t = {k: sum(d.get(k, 0) for d in days) for k in ("chamadas", "falhas", "entrada", "saida")}
+        t["custo"] = cost(t["entrada"], t["saida"])
+        return t
+
+    month = [d for k, d in data.items() if k[:7] == today.isoformat()[:7]]
+    days = [{"dia": datetime.fromisoformat(k).strftime("%d/%m"), **d, "custo": cost(d.get("entrada", 0), d.get("saida", 0)),
+             "tipos": [(KIND_LABELS.get(t, t), n) for t, n in d.get("tipos", {}).items()]}
+            for k, d in sorted(data.items(), reverse=True)[:10]]
+    return {"hoje": {**total([data.get(today.isoformat(), {})]), "ultima": data.get(today.isoformat(), {}).get("ultima", "")},
+            "mes": total(month), "dias": days, "preco": (PRICE_IN, PRICE_OUT), "modelo": MODEL}
+
+
 # ---------- chamada à API ----------
 
 class IaError(Exception):
@@ -215,10 +268,17 @@ def _explain(exc: Exception) -> str:
     return "Erro inesperado ao falar com a IA (detalhes no hub.log)."
 
 
-def _ask(client, prompt: str, schema: dict | None = None, max_tokens: int = 4000) -> str:
+def _ask(client, prompt: str, schema: dict | None = None, max_tokens: int = 4000, db: Database | None = None,
+         kind: str = "analise") -> str:
     kwargs = {"output_config": {"effort": "low", **({"format": {"type": "json_schema", "schema": schema}} if schema else {})}}
-    response = client.messages.create(model=MODEL, max_tokens=max_tokens, system=SYSTEM,
-                                      messages=[{"role": "user", "content": prompt}], **kwargs)
+    try:
+        response = client.messages.create(model=MODEL, max_tokens=max_tokens, system=SYSTEM,
+                                          messages=[{"role": "user", "content": prompt}], **kwargs)
+    except Exception:
+        record_usage(db, datetime.now(), kind, failed=True)
+        raise
+    used = getattr(response, "usage", None)
+    record_usage(db, datetime.now(), kind, getattr(used, "input_tokens", 0) or 0, getattr(used, "output_tokens", 0) or 0)
     if response.stop_reason == "refusal":
         raise IaError("A IA não quis responder essa pergunta.")
     text = "".join(b.text for b in response.content if b.type == "text").strip()
@@ -242,7 +302,7 @@ ANALYSIS_SCHEMA = {
 }
 
 
-def ai_analysis(client, s: dict) -> dict:
+def ai_analysis(client, s: dict, db: Database | None = None) -> dict:
     prompt = (
         "Resumo dos painéis de hoje (JSON):\n" + json.dumps(s, ensure_ascii=False) + "\n\n"
         "Escreva:\n"
@@ -253,23 +313,23 @@ def ai_analysis(client, s: dict) -> dict:
         "- boletins: um texto de WhatsApp por equipe (pastas e Televendas, sem o Total), até 50 palavras, "
         "tom de supervisor animando a equipe, com os % do mês e do dia."
     )
-    data = json.loads(_ask(client, prompt, ANALYSIS_SCHEMA))
+    data = json.loads(_ask(client, prompt, ANALYSIS_SCHEMA, db=db, kind="analise"))
     return {"destaques": [str(x) for x in data["destaques"]][:6], "analise": str(data["analise"]),
             "boletins": [{"equipe": str(b["equipe"]), "texto": str(b["texto"])} for b in data["boletins"]]}
 
 
-def ai_answer(client, s: dict, question: str) -> str:
+def ai_answer(client, s: dict, question: str, db: Database | None = None) -> str:
     prompt = ("Resumo dos painéis (JSON):\n" + json.dumps(s, ensure_ascii=False) + "\n\nPergunta: " + question +
               "\n\nResponda em até 80 palavras, só com o que está no resumo. Se o resumo não tiver a resposta, diga o que falta.")
-    return _ask(client, prompt, max_tokens=2000)
+    return _ask(client, prompt, max_tokens=2000, db=db, kind="pergunta")
 
 
-def test_key(key: str) -> tuple[bool, str]:
+def test_key(key: str, db: Database | None = None) -> tuple[bool, str]:
     """Uma chamada mínima para ver se a chave funciona (custa uma fração de centavo)."""
     if not key:
         return False, "Nenhuma chave salva."
     try:
-        _ask(_client(key), "Responda só: ok", max_tokens=200)
+        _ask(_client(key), "Responda só: ok", max_tokens=200, db=db, kind="teste")
         return True, "A chave funcionou. A IA está ligada."
     except Exception as exc:
         log.warning("ia: teste da chave falhou: %s", type(exc).__name__)
@@ -336,7 +396,7 @@ class Analyst:
         key = read_key()
         if key:
             try:
-                data = ai_analysis(self.client_factory(key), s)
+                data = ai_analysis(self.client_factory(key), s, self.db)
                 return Analysis(s, data["destaques"], data["analise"], data["boletins"], "ia", now)
             except Exception as exc:
                 log.warning("ia: análise caiu para as frases locais: %s", type(exc).__name__)
@@ -354,7 +414,7 @@ class Analyst:
         key = read_key()
         if key:
             try:
-                return ai_answer(self.client_factory(key), s, question), "ia"
+                return ai_answer(self.client_factory(key), s, question, self.db), "ia"
             except Exception as exc:
                 log.warning("ia: pergunta caiu para a resposta local: %s", type(exc).__name__)
                 return local_answer(s, question) + f" ({_explain(exc)})", "local"

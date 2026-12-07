@@ -9,6 +9,7 @@
   <a href="#topico-lareira" data-aba="lareira"><span aria-hidden="true">🔥</span> Lareira e neve</a>
   <a href="#topico-noel" data-aba="noel"><span aria-hidden="true">🎅</span> Papai Noel e renas</a>
   <a href="#topico-dados" data-aba="dados"><span aria-hidden="true">📂</span> Dados e arquivos</a>
+  {% if ia_demo_on %}<a href="#topico-ia" data-aba="ia"><span aria-hidden="true">✦</span> Uso da IA</a>{% endif %}
   <a href="#topico-sistema" data-aba="sistema"><span aria-hidden="true">🧹</span> Zerar o histórico</a>
 </nav>
 
@@ -324,6 +325,31 @@
   <p class="ajuda">Depois de {{ anexos_cfg.trash_days }} dias o arquivo é apagado do disco na limpeza diária.</p>
 </section>
 </section>
+
+{% if ia_demo_on %}
+<section class="config-topico" id="topico-ia" data-aba="ia" aria-label="Uso da IA">
+<div class="ficha cartao-form">
+  <h2>✦ Uso da IA</h2>
+  <p class="ajuda">Cada vez que o Hub chama a IA com a chave (análise automática, pergunta ou teste da chave), a chamada entra aqui. As frases prontas do Hub, sem IA, não contam. O custo é uma estimativa pelos tokens que a API informa, com o preço do Claude Opus 5.5 (US$ {{ '%g' % ia_uso.preco[0] }} por milhão de tokens de entrada e US$ {{ '%g' % ia_uso.preco[1] }} de saída). O valor oficial fica em platform.claude.com, em Usage.</p>
+  <table class="tabela">
+    <thead><tr><th></th><th>Chamadas</th><th>Falharam</th><th>Tokens (entrada / saída)</th><th>Custo estimado</th></tr></thead>
+    <tbody>
+      <tr><th>Hoje{% if ia_uso.hoje.ultima %} <span class="ajuda">(última às {{ ia_uso.hoje.ultima }})</span>{% endif %}</th><td>{{ ia_uso.hoje.chamadas }}</td><td>{{ ia_uso.hoje.falhas }}</td><td>{{ ia_uso.hoje.entrada }} / {{ ia_uso.hoje.saida }}</td><td>US$ {{ ('%.4f' % ia_uso.hoje.custo)|replace('.', ',') }}</td></tr>
+      <tr><th>Este mês</th><td>{{ ia_uso.mes.chamadas }}</td><td>{{ ia_uso.mes.falhas }}</td><td>{{ ia_uso.mes.entrada }} / {{ ia_uso.mes.saida }}</td><td>US$ {{ ('%.4f' % ia_uso.mes.custo)|replace('.', ',') }}</td></tr>
+    </tbody>
+  </table>
+  {% if ia_uso.dias %}
+  <h3>Últimos dias com uso</h3>
+  <table class="tabela">
+    <thead><tr><th>Dia</th><th>Chamadas</th><th>O quê</th><th>Custo estimado</th></tr></thead>
+    <tbody>{% for d in ia_uso.dias %}<tr><td>{{ d.dia }}</td><td>{{ d.chamadas }}{% if d.falhas %} ({{ d.falhas }} falharam){% endif %}</td><td>{% for nome, n in d.tipos %}{{ nome }}: {{ n }}{{ ', ' if not loop.last }}{% endfor %}</td><td>US$ {{ ('%.4f' % d.custo)|replace('.', ',') }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p>Nenhuma chamada à IA ainda. Cole a chave em <a href="/ia">Hub com IA</a> e clique em “Salvar e testar”.</p>
+  {% endif %}
+</div>
+</section>
+{% endif %}
 
 <section class="config-topico" id="topico-sistema" data-aba="sistema" aria-label="Zerar o histórico">
 <form class="ficha cartao-form zona-perigo" method="post" action="/configuracoes/zerar" id="zerar">

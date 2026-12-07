@@ -1855,6 +1855,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
                     noel_limites={"min": natal.SANTA_MIN, "max": natal.SANTA_MAX}, natal_hoje=natal.is_on(db, clock().date()),
                     drive_limits={"min": drive.MINUTES_MIN, "max": drive.MINUTES_MAX}, pombo=pombo_config(db),
                     stale_limits={"min": STALE_MIN, "max": STALE_MAX},
+                    ia_demo_on=ia.is_demo(), ia_uso=ia.usage(db, clock().date()) if ia.is_demo() else None,
                     zerar_grupos=zerar.GROUPS, zerar_contagem=zerar.counts(db), zerar_palavra=zerar.CONFIRM_WORD,
                     limits={"min": MIN_SECONDS, "max": MAX_SECONDS, "page_min": PAGE_MIN, "page_max": PAGE_MAX}, **ctx)
 
@@ -2089,7 +2090,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
         ia.analyst_for(db).refresh()
         if not chave.strip():
             return ia_page(request, user, ok="Chave apagada. O Hub volta para as frases prontas.")
-        worked, message = ia.test_key(chave.strip())
+        worked, message = ia.test_key(chave.strip(), db)
         return ia_page(request, user, 200 if worked else 422, **({"ok": message} if worked else {"error": message}))
 
     @app.post("/ia/testar")
@@ -2099,7 +2100,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
             return stop
         if not ia.is_demo():
             return ia_page(request, user)
-        worked, message = ia.test_key(ia.read_key())
+        worked, message = ia.test_key(ia.read_key(), db)
         if worked:
             ia.analyst_for(db).refresh()
         return ia_page(request, user, 200 if worked else 422, **({"ok": message} if worked else {"error": message}))
