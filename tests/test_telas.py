@@ -38,7 +38,8 @@ PANELS = {"metas-mes": "20", "metas-dia": "15", "produtos-foco": "15", "forneced
           "rotinas-mes": "25",  # fase 19
           "trilhas": "25",  # fase 20
           "televendas": "20", "televendas-comparativo": "15", "televendas-frases": "20",  # fase 29
-          "destaques": "20"}  # Hub com IA (demonstração)
+          "destaques": "20",  # Hub com IA (demonstração)
+          "ecommerce": "20", "ecommerce-frases": "20"}  # fase 31
 
 
 def ids(db, now=at(12)):
@@ -128,3 +129,16 @@ def test_settings_page_is_admin_only(setup):
     r = admin.post("/configuracoes", data={"segundos_quadro": "1", "segundos_prazos": "12", "pagina": "6", **panels})
     assert r.status_code == 422 and "de 5 a 300 segundos" in r.text
     assert "mudou as configurações da TV" in admin.get("/historico?de=2026-10-19&ate=2026-10-19").text
+
+
+def test_every_screen_is_explained_as_an_option(setup):
+    """Toda tela tem grupo e descrição nas páginas de configuração: fica claro que cada uma é uma escolha."""
+    from hub.telas import SCREEN_HELP
+
+    assert set(SCREEN_HELP) == {s.id for s in SCREENS}
+    db, kayo, _, app = setup
+    c = login(app, kayo)
+    html = c.get("/configuracoes").text
+    assert "Fora o Quadro, toda tela é uma opção" in html
+    for grupo in ("Equipe", "Vendas", "Televendas", "E-commerces"):
+        assert f'<tr class="grupo-telas"><th colspan="3">{grupo}</th></tr>' in html

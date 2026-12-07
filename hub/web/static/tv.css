@@ -274,6 +274,40 @@ body.exportar { height: auto; overflow: auto; display: block; padding: 0; }
 .tlv-pontos i.ativo { background: var(--pausa); }
 .tlv-pontos .pagina { margin-left: 1rem; font-size: 1.2rem; color: var(--suave); }
 
+/* ---------- E-commerces (fase 31) ---------- */
+/* cores dos canais: os três e-commerces com cores próprias (validadas para daltonismo no fundo escuro);
+   ION, Televendas e digitados em tons neutros, porque o foco da tela são os e-commerces */
+.canal-site, .canal-ecom { background: #338ced; fill: #338ced; }
+.canal-reppos { background: #e76624; fill: #e76624; }
+.canal-yalo { background: #9887ef; fill: #9887ef; }
+.canal-ion { background: #6f7a86; } .canal-tlv { background: var(--pausa); }
+.canal-digitado, .canal-fora { background: #4a5868; }
+.ecom-tela { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem; }
+.ecom-evolucao { grid-column: 1 / -1; min-height: 0; }
+.ecom-linha { display: grid; grid-template-columns: 16.5rem repeat(3, minmax(0, 1fr)); align-items: center; gap: 1.4rem; }
+.ecom-colunas h2 { margin: 0; white-space: nowrap; }
+.ecom-canais { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: .55rem; margin-top: .4rem; }
+.ecom-nome { display: flex; align-items: center; gap: .7rem; font-size: 1.6rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ecom-nome i { width: 1.1rem; height: 1.1rem; border-radius: .3rem; flex: none; }
+.ecom-soma { padding-bottom: .5rem; border-bottom: .12rem solid var(--linha); }
+.ecom-soma .ecom-nome { font-size: 1.8rem; }
+.ecom-outro .ecom-nome { color: var(--suave); font-weight: 600; }
+.ecom-celula { display: grid; grid-template-columns: 1fr 5.2rem; align-items: center; gap: .7rem; }
+.ecom-celula .trilho { height: 1.7rem; border-radius: .4rem; }
+.ecom-celula .cheio { border-radius: .4rem; }
+.ecom-celula .pct { font-size: 1.7rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.ecom-nota { margin: .6rem 0 0; font-size: 1.1rem; color: var(--suave); }
+.ecom-pilha { display: flex; gap: 2px; }
+.ecom-pasta { grid-template-columns: 5rem 1fr 6rem 8.5rem; gap: 1rem; }
+.ecom-pasta .letra { height: 2.9rem; font-size: 2rem; }
+.ecom-pasta .trilho { height: 2rem; }
+.ecom-pasta .pct { font-size: 2.1rem; }
+.ecom-pastas { min-height: 0; gap: .35rem; }
+.ecom-site { display: flex; align-items: center; gap: .45rem; font-size: 1.4rem; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ecom-site i { width: .9rem; height: .9rem; border-radius: .25rem; flex: none; }
+.ecom-pilha .cheio { position: static; flex: none; border-radius: .3rem; }
+.legenda-item i.canal-site, .legenda-item i.canal-reppos, .legenda-item i.canal-yalo { border-radius: .25rem; }
+
 /* ---------- rotinas (fase 7) ---------- */
 .cartao .rotina-hora { display: inline-flex; align-items: center; gap: .35rem; color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
 .cartao .rotina-hora svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--pausa); }

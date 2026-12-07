@@ -35,6 +35,8 @@ class Arquivo:
     columns: dict[str, str]  # {chave interna: nome da coluna na planilha}
     optional: bool = False  # sem ela, as telas funcionam do mesmo jeito (ou com um valor estimado)
     nota: str = ""  # o que acontece sem ela, para a página Painéis
+    extensions: tuple[str, ...] = EXTENSIONS
+    extra: dict[str, str] = field(default_factory=dict)  # colunas que podem faltar (vêm como None)
 
 
 FILES = (
@@ -51,12 +53,18 @@ FILES = (
              "meta2": "META II"}),
     Arquivo("vendas", "(DADOS) - 8081 - Vendas", "Vendas (8081)",
             {"data": "DATA PEDIDO", "cliente": "ID CLIENTE", "rca": "NOME RCA", "supervisor": "NOME SUPERVISOR",
-             "produto": "ID PRODUTO", "fornecedor": "ID FORNECEDOR", "valor": "VALOR"}),
+             "produto": "ID PRODUTO", "fornecedor": "ID FORNECEDOR", "valor": "VALOR"},
+            extra={"pedido": "NUMERO PEDIDO"}),  # o número do pedido liga a venda ao canal da 335 (fase 31)
     # metas do Televendas em cada pasta (dos fornecedores dela); sem a planilha, o Hub estima dividindo
     # a meta do Televendas (linha TLV da planilha Totais) pelo peso de cada pasta nas metas
     Arquivo("metas_tlv", "(BASE) - Metas Polybalas - Televendas", "Metas do Televendas por pasta",
             {"pasta": "PASTA", "meta": "META", "carteira": "CARTEIRA"}, optional=True,
             nota="Opcional: sem ela, as metas do Televendas em cada pasta são estimadas pelo peso da pasta nas metas."),
+    # pedidos com o emitente (fase 31): diz por qual canal entrou cada pedido (ION, site, Reppos, Yalo...).
+    # Vem do sistema como texto separado por vírgula, sem cabeçalho; a leitura está em ecommerce.py
+    Arquivo("pedidos", "(BASE) - 335 - Pedidos Polybalas", "Pedidos e canais (335)", {}, optional=True,
+            nota="Opcional: sem ela, as telas de e-commerce ficam fora da rotação.",
+            extensions=(".txt", ".csv")),
 )
 FILES_BY_KEY = {f.key: f for f in FILES}
 
@@ -115,9 +123,11 @@ def save_panel_config(db: Database, now: datetime, actor: Person, folder: str, h
         log_event(conn, now, actor.id, "config_paineis", "config:paineis", "")
 
 
-def find_file(folder: Path, base: str) -> Path | None:
-    """O arquivo com esse nome em qualquer formato aceito; havendo mais de um, o mais novo."""
-    found = [folder / (base + ext) for ext in EXTENSIONS if (folder / (base + ext)).is_file()]
+def find_file(folder: Path, base: str, extensions: tuple[str, ...] = EXTENSIONS) -> Path | None:
+    """O arquivo com esse nome em qualquer formato aceito; havendo mais de um, o mais novo.
+    A extensão vale em minúscula ou maiúscula (o sistema grava "... .TXT")."""
+    names = dict.fromkeys(base + e for ext in extensions for e in (ext, ext.upper()))
+    found = [folder / n for n in names if (folder / n).is_file()]
     return max(found, key=lambda p: p.stat().st_mtime) if found else None
 
 
@@ -129,8 +139,8 @@ def save_upload(db: Database, now: datetime, actor: Person, key: str, filename: 
     if target is None:
         raise ValidationError("Arquivo desconhecido.")
     ext = Path(filename or "").suffix.lower()
-    if ext not in EXTENSIONS:
-        raise ValidationError(f"Envie a planilha em {', '.join(EXTENSIONS)}.")
+    if ext not in target.extensions:
+        raise ValidationError(f"Envie o arquivo em {', '.join(target.extensions)}.")
     folder = panel_folder(db)
     partial = folder / (target.base + ".enviando")
     size = 0
@@ -154,16 +164,22 @@ def install_file(folder: Path, target: Arquivo, partial: Path, ext: str) -> Path
     mesmo arquivo em outro formato, para não sobrar um .csv velho ao lado de um .xlsx novo."""
     final = folder / (target.base + ext)
     os.replace(partial, final)
-    for other in EXTENSIONS:
-        if other != ext:
-            (folder / (target.base + other)).unlink(missing_ok=True)
+    for other in target.extensions:  # o arquivo antigo em outro formato (no Windows, .TXT e .txt são o mesmo)
+        for name in (target.base + other, target.base + other.upper()):
+            if name.lower() != final.name.lower():
+                (folder / name).unlink(missing_ok=True)
     return final
 
 
 # ---------- leitura de cada arquivo ----------
 
 def _parse(key: str, path: Path):
-    rows = read_rows(path, FILES_BY_KEY[key].columns)
+    if key == "pedidos":
+        from .ecommerce import parse_pedidos
+
+        return parse_pedidos(path)
+    target = FILES_BY_KEY[key]
+    rows = read_rows(path, target.columns, target.extra)
     if key == "fornecedores":
         out = {}
         for r in rows:
@@ -193,7 +209,8 @@ def _parse(key: str, path: Path):
             continue  # linha de total sem data no fim da exportação
         # dos nomes só sai a pasta do vendedor; o nome em si não fica guardado
         out.append(Venda(code(r["cliente"]), code(r["produto"]), code(r["fornecedor"]),
-                         day(r["data"]), number(r["valor"]), seller_pasta(r["rca"], r["supervisor"])))
+                         day(r["data"]), number(r["valor"]), seller_pasta(r["rca"], r["supervisor"]),
+                         code(r["pedido"])))
     if not out:
         raise PlanilhaError("Nenhuma venda no arquivo.")
     return out
@@ -207,6 +224,7 @@ class Venda:
     dia: date
     valor: float
     equipe: str = ""  # pasta do vendedor, tirada do começo do nome ("A-..." = A; "P-TLV-..." = Televendas)
+    pedido: str = ""  # NUMERO PEDIDO (vazio se a 8081 não tiver a coluna)
 
 
 def seller_pasta(rca: object, supervisor: object) -> str:
@@ -541,6 +559,7 @@ class Snapshot:
     focos: dict | None = None
     fornecedores: dict | None = None
     televendas: dict | None = None
+    ecommerce: dict | None = None
     errors: list[str] = field(default_factory=list)
 
     def status(self, key: str) -> FileStatus:
@@ -555,6 +574,7 @@ METAS_NEEDS = ("fornecedores", "totais", "vendas")
 FOCOS_NEEDS = ("focos", "metas_kpi", "vendas")
 FORN_NEEDS = ("fornecedores", "metas_forn", "vendas")
 TLV_NEEDS = ("fornecedores", "totais", "vendas")  # metas_forn e metas_tlv ajudam, mas não são obrigatórias
+ECOM_NEEDS = ("pedidos", "vendas")  # a planilha de fornecedores ajuda (nomes e pastas), mas não é obrigatória
 BACKGROUND = True  # no Hub de verdade, a leitura roda numa linha separada; os testes desligam
 
 
@@ -574,7 +594,7 @@ class PanelStore:
         files = []
         for f in FILES:
             try:
-                path = find_file(folder, f.base) if folder.is_dir() else None
+                path = find_file(folder, f.base, f.extensions) if folder.is_dir() else None
                 st = path.stat() if path else None
             except OSError:  # pasta de rede fora do ar
                 path, st = None, None
@@ -647,6 +667,11 @@ class PanelStore:
         if all(data.get(k) is not None for k in TLV_NEEDS):
             snap.televendas = self._safe(compute_televendas, data["fornecedores"], data["totais"], data["vendas"],
                                          data.get("metas_forn"), data.get("metas_tlv"), hol, snap)
+        if all(data.get(k) is not None for k in ECOM_NEEDS):
+            from .ecommerce import compute_ecommerce
+
+            snap.ecommerce = self._safe(compute_ecommerce, data["pedidos"], data["vendas"], data.get("fornecedores"),
+                                        hol, snap)
         return snap
 
     @staticmethod

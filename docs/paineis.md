@@ -26,7 +26,8 @@ Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e
 | `(BASE) - Fornecedores Polybalas` | `ID FORNECEDOR`, `FORNECEDOR`, `FORNECEDOR II`, `PASTA` |
 | `(BASE) - Metas Polybalas - KPI's e Produtos Focos` | `ID` (do vendedor), `PRODUTO FOCO`, `CLASSIFICACAO`, `META`, `META II` |
 | `(BASE) - Metas Polybalas - Televendas` (opcional) | `PASTA`, `META` (financeiro do mês), `CARTEIRA` (meta de positivação): a meta do Televendas com os fornecedores de cada pasta. Sem ela, o Hub estima (ver "Televendas na TV") |
-| `(DADOS) - 8081 - Vendas` | `DATA PEDIDO`, `ID CLIENTE`, `ID PRODUTO`, `ID FORNECEDOR`, `VALOR`, `NOME RCA` e `NOME SUPERVISOR` (só para saber a pasta do vendedor) |
+| `(DADOS) - 8081 - Vendas` | `DATA PEDIDO`, `ID CLIENTE`, `ID PRODUTO`, `ID FORNECEDOR`, `VALOR`, `NOME RCA` e `NOME SUPERVISOR` (só para saber a pasta do vendedor). `NUMERO PEDIDO` é opcional: sem ele, só as telas de e-commerce ficam de fora |
+| `(BASE) - 335 - Pedidos Polybalas` (opcional, `.TXT` ou `.csv`) | Sem cabeçalho, separada por vírgula, como o sistema exporta: a **1ª coluna** é o número do pedido e a **17ª** o emitente. As outras colunas são ignoradas. Ver "E-commerces na TV" |
 
 **Formatos aceitos:**
 - CSV separado por `;` (o padrão do Excel em português), `,` ou tabulação; em UTF-8 ou no padrão do Windows.
@@ -73,9 +74,13 @@ Cada arquivo pode ser `.xlsx`, `.xlsm` ou `.csv`. O Hub usa a **primeira aba** e
 | **Televendas por pasta** | O Televendas inteiro (TLV) e, por pasta, o que ele vendeu dos fornecedores dela: financeiro e positivação, no mês (cor = ritmo, com o esperado) e no dia. | Totais (com a linha TLV), fornecedores e vendas lidas |
 | **Televendas × pastas** | As pastas e o TLV ordenados pela positivação do mês (o TLV destacado), o financeiro na mesma ordem, o total, e duas roscas: a parte dos clientes positivados e do financeiro da Polybalas que passou pelo Televendas. | as mesmas |
 | **Televendas em destaque** | Frases curtas com um número grande, uma de cada vez. | as mesmas |
+| **E-commerces** | A parte de cada canal (site, Reppos, Yalo, ION, Televendas e digitados) nas vendas do mês, do dia e nos clientes do mês; ao lado, quanto das vendas de cada pasta entrou pelos e-commerces, com a cor de cada um; embaixo, a evolução do mês, dia a dia. | 335 e vendas lidas (com `NUMERO PEDIDO`) e alguma venda por e-commerce no mês |
+| **E-commerce em destaque** | Frases curtas com um número grande, uma de cada vez. | as mesmas |
 | **Produtos foco** | Para cada produto foco, uma barra de positivação (META) e uma de financeiro (META II), do melhor para o pior, com o esperado. Se não couber, passa as páginas com fade. | produtos foco, metas dos produtos foco e vendas lidas |
 
 Todas mostram "atualizado às HH:MM" (pela data do arquivo) e o aviso **Dados desatualizados** quando a planilha não muda há mais horas do que o limite de Configurações (padrão 24).
+
+**Toda tela é uma opção.** Fora o Quadro, cada tela é ligada ou desligada em **Configurações → TV e avisos** (modo Padrão) e em **Modos da TV** (cada modo com a sua escolha). Lá as telas aparecem em grupos (Equipe, Vendas, Televendas, E-commerces, Integrações), com uma frase sobre cada uma. Desligar não apaga nada.
 
 **Arquivo ausente ou com erro:** só as telas que dependem dele saem da rotação; o motivo aparece na página Painéis e vai para o `hub.log`. Nada derruba a TV.
 
@@ -92,6 +97,20 @@ Notei que o Televendas está muito ativo na positivação, então criei telas s�
 - **Dia e cores:** como nas outras telas. No mês, a cor é o ritmo (realizado contra o esperado até hoje); no dia, o realizado contra a meta do dia (meta do mês ÷ dias de venda).
 - **Participação** (as roscas): clientes positivados pelo Televendas ÷ todos os clientes positivados no mês, e financeiro do Televendas ÷ financeiro de tudo. Só a porcentagem vai para a TV.
 - **Frases:** o Hub monta as frases com as porcentagens que já calculou (ritmo do mês, participação, meta do dia, melhor pasta, maior oportunidade, pastas no ritmo, posição entre as equipes e a distância para a Polybalas). Nada sai do PC da sala e nada depende de internet.
+
+## E-commerces na TV (fase 31)
+
+Eu queria ver como estão as vendas nos e-commerces da Polybalas: o site (polybalas.com.br), a Reppos e a Yalo (Nova Liz, o e-commerce da Mondelez).
+
+- **De onde vem o canal:** da 335. O sistema grava o emitente de cada pedido: `E-COMMERCE POLYBALAS` é o site, `ECOM REPPOS` a Reppos, `YALO - NOVA LIZ` a Yalo e `FORCA DE VENDAS` o ION, o app dos vendedores (não é e-commerce). Qualquer outro emitente é uma pessoa que digitou o pedido: se o vendedor do pedido na 8081 é do Televendas, o canal é **Televendas**; se não, **Digitados** (brindes e outros). O Hub lê só o número do pedido e o emitente, decide o canal na hora e não guarda o nome de quem digitou.
+- **Ligação com a 8081:** pelo `NUMERO PEDIDO`. Valor, cliente, pasta e fornecedor saem da 8081, como nas outras telas. Um pedido da 8081 que não está na 335 conta como **Fora da 335**, e a página Painéis avisa quantas linhas foram assim (sinal de que a 335 não cobre o mês todo). Pedido que só está na 335 (por exemplo, posição P, pendente) não conta.
+- **Parte no financeiro:** valor do canal ÷ valor de tudo no mês (ou no último dia com venda).
+- **Clientes:** contagem distinta de cliente, como a positivação. Quem comprou pelo site e pelo ION conta nos dois, então as partes de clientes não somam 100%.
+- **Pasta:** a do vendedor do pedido na 8081. O pedido que o cliente faz no e-commerce fica com o vendedor dele, então dá para ver quais pastas mais vendem por e-commerce.
+- **Nem todo e-commerce atende todas as pastas.** Hoje, o site atende todas, a Reppos só a B e a F, e a Yalo só a C. Como isso pode mudar, o Hub não fixa essa lista: o e-commerce aparece na pasta quando vendeu nela no mês (sem venda, fica "—"). Para comparar as pastas de igual para igual, a TV mostra ao lado de cada barra a parte do **site**, e as frases comparam as pastas pelo site; a Reppos e a Yalo ganham frases próprias com o peso delas nas pastas que atendem.
+- **Sem meta:** ainda não há meta para o e-commerce, então as barras não têm cor de faixa; cada e-commerce tem uma cor própria (site azul, Reppos laranja, Yalo lilás), sempre com o nome ou a legenda ao lado.
+- **Frases:** parte do mês que entrou pelos e-commerces, quantos clientes compraram por eles, o e-commerce que mais vende, quantos clientes do e-commerce só compraram por ele, a pasta que mais vende pelo site, onde a Reppos e a Yalo vendem e quanto pesam lá, o pedido médio do e-commerce comparado ao do ION e a parte do dia.
+- **No app**, a página **E-commerces** (menu Dados) mostra os valores: financeiro, pedidos, pedido médio e clientes por canal, a tabela por pasta, os fornecedores que mais vendem pelos e-commerces e o dia a dia. A TV continua só com porcentagens.
 
 ## Leitura com cache
 

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set active = 'ecommerce' %}
+{% block title %}E-commerces · Hub dos Analistas{% endblock %}
+{% macro brl(x) %}R$ {{ "{:,.0f}".format(x).replace(",", ".") }}{% endmacro %}
+{% macro n(x) %}{{ "{:,}".format(x).replace(",", ".") }}{% endmacro %}
+{% macro p(x) %}{{ "—" if x is none else x ~ "%" }}{% endmacro %}
+{% block main %}
+<h1>E-commerces</h1>
+<p class="ajuda">Por onde entrou cada pedido do mês: o site da Polybalas, a Reppos e a Yalo (Nova Liz), comparados com o ION (app dos vendedores), o Televendas e os pedidos digitados. O canal vem do emitente na <strong>335</strong>, ligado à <strong>8081</strong> pelo número do pedido; valor, cliente e pasta vêm da 8081. Esta página tem valores; a TV mostra só porcentagens.</p>
+
+{% if e is none %}
+<section class="ficha cartao-form largo">
+  <h2>Ainda sem dados</h2>
+  {% set ped = snap.status('pedidos') if snap else none %}
+  {% set ven = snap.status('vendas') if snap else none %}
+  <ul>
+    <li>335 (pedidos e canais): {% if ped and ped.ok %}<span class="ok">lida ({{ n(ped.rows) }} pedidos)</span>{% else %}<span class="falha">{{ ped.error if ped else "não lida" }}</span> Salve o arquivo <code>(BASE) - 335 - Pedidos Polybalas.TXT</code> na pasta dos painéis.{% endif %}</li>
+    <li>8081 (vendas): {% if ven and ven.ok %}<span class="ok">lida</span>{% if snap.ecommerce is none and ped and ped.ok %}, mas sem a coluna <code>NUMERO PEDIDO</code>: sem ela não dá para ligar à 335.{% endif %}{% else %}<span class="falha">{{ ven.error if ven else "não lida" }}</span>{% endif %}</li>
+  </ul>
+  <p class="ajuda">A situação de cada arquivo está em <a href="/paineis">Painéis</a>.</p>
+</section>
+{% else %}
+{% set ec = e.ecom %}
+<p class="ajuda">{{ meses[e.month - 1]|capitalize }} de {{ e.year }}, vendas até {{ e.last_day.strftime('%d/%m') }}.</p>
+{% for message in e.warnings %}<div class="aviso" role="status">{{ message }}</div>{% endfor %}
+
+<div class="resumo">
+  <div class="indicador"><span class="numero">{{ p(ec.fin_pct) }}</span> do financeiro do mês pelos e-commerces</div>
+  <div class="indicador"><span class="numero">{{ brl(ec.valor) }}</span> vendidos pelos e-commerces</div>
+  <div class="indicador"><span class="numero">{{ n(ec.clientes) }} <small>{{ p(ec.cli_pct) }}</small></span> clientes compraram por e-commerce</div>
+  <div class="indicador"><span class="numero">{{ p(ec.exclusivos_pct) }}</span> deles compraram só pelo e-commerce</div>
+  <div class="indicador"><span class="numero">{{ brl(ec.ticket) }}</span> pedido médio do e-commerce</div>
+  {% if e.is_workday %}<div class="indicador"><span class="numero">{{ p(ec.dia_pct) }}</span> das vendas de {{ e.last_day.strftime('%d/%m') }} pelos e-commerces</div>{% endif %}
+</div>
+
+<h2>Por canal</h2>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Canal</th><th class="num">Financeiro do mês</th><th class="num">% do total</th><th class="num">Pedidos</th><th class="num">Pedido médio</th><th class="num">Clientes</th><th class="num">% dos clientes</th><th class="num">No dia {{ e.last_day.strftime('%d/%m') }}</th><th class="num">% do dia</th></tr></thead>
+  <tbody>
+  {% for c in e.canais %}
+  <tr>
+    <td>{% if c.ecom %}<strong>{{ c.nome }}</strong>{% else %}{{ c.nome }}{% endif %}</td>
+    <td class="num">{{ brl(c.valor) }}</td><td class="num">{{ p(c.fin_pct) }}</td>
+    <td class="num">{{ n(c.pedidos) }}</td><td class="num">{{ brl(c.ticket) }}</td>
+    <td class="num">{{ n(c.clientes) }}</td><td class="num">{{ p(c.cli_pct) }}</td>
+    <td class="num">{{ brl(c.dia_valor) }}</td><td class="num">{{ p(c.dia_pct) }}</td>
+  </tr>
+  {% endfor %}
+  <tr>
+    <td><strong>E-commerces (site + Reppos + Yalo)</strong></td>
+    <td class="num"><strong>{{ brl(ec.valor) }}</strong></td><td class="num"><strong>{{ p(ec.fin_pct) }}</strong></td>
+    <td class="num">{{ n(ec.pedidos) }}</td><td class="num">{{ brl(ec.ticket) }}</td>
+    <td class="num">{{ n(ec.clientes) }}</td><td class="num">{{ p(ec.cli_pct) }}</td>
+    <td class="num">{{ brl(ec.dia_valor) }}</td><td class="num">{{ p(ec.dia_pct) }}</td>
+  </tr>
+  <tr>
+    <td>Polybalas (tudo)</td><td class="num">{{ brl(e.total_valor) }}</td><td class="num">100%</td>
+    <td class="num">{{ n(e.total_pedidos) }}</td><td class="num">{{ brl(e.total_valor / e.total_pedidos if e.total_pedidos else 0) }}</td>
+    <td class="num">{{ n(e.total_clientes) }}</td><td class="num">100%</td><td></td><td></td>
+  </tr>
+  </tbody>
+</table>
+</div>
+<p class="ajuda">Um cliente que comprou por mais de um canal conta em cada um, então a coluna “% dos clientes” não soma 100%. Televendas = pedido digitado por alguém e com vendedor do Televendas na 8081; Digitados = os outros pedidos digitados (brindes e outros).</p>
+
+<h2>Por pasta</h2>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Pasta</th><th class="num">Vendas da pasta</th><th class="num">Pelos e-commerces</th><th class="num">% da pasta</th><th class="num">Site</th><th class="num">Reppos</th><th class="num">Yalo</th><th class="num">Clientes pelo e-commerce</th><th class="num">% dos clientes da pasta</th></tr></thead>
+  <tbody>
+  {% for r in e.pastas %}
+  <tr>
+    <td><strong>{{ "Televendas" if r.pasta == "TLV" else ("Sem pasta" if r.pasta == "?" else r.pasta) }}</strong></td>
+    <td class="num">{{ brl(r.valor) }}</td><td class="num">{{ brl(r.ecom_valor) }}</td><td class="num"><strong>{{ p(r.fin_pct) }}</strong></td>
+    <td class="num">{{ p(r.site) }}</td><td class="num">{{ p(r.reppos) }}</td><td class="num">{{ p(r.yalo) }}</td>
+    <td class="num">{{ n(r.clientes_ecom) }}</td><td class="num">{{ p(r.cli_pct) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="ajuda">A pasta é a do vendedor do pedido na 8081: o pedido que o cliente faz no e-commerce fica com o vendedor dele. O site atende todas as pastas; a Reppos e a Yalo, só algumas (hoje, a Reppos na B e na F e a Yalo na C). Por isso, para comparar as pastas entre si, olhe a coluna Site; “—” é e-commerce sem venda na pasta no mês.</p>
+
+{% if e.fornecedores %}
+<h2>Fornecedores que mais vendem pelos e-commerces</h2>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Fornecedor</th><th>Pasta</th><th class="num">Pelos e-commerces</th><th class="num">% do e-commerce</th><th class="num">% das vendas do fornecedor</th><th class="num">Site</th><th class="num">Reppos</th><th class="num">Yalo</th></tr></thead>
+  <tbody>
+  {% for f in e.fornecedores[:15] %}
+  <tr>
+    <td>{{ f.nome }}</td><td>{{ f.pasta or "—" }}</td>
+    <td class="num">{{ brl(f.ecom_valor) }}</td><td class="num">{{ p(f.parte) }}</td><td class="num">{{ p(f.pct) }}</td>
+    <td class="num">{{ brl(f.site) }}</td><td class="num">{{ brl(f.reppos) }}</td><td class="num">{{ brl(f.yalo) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Dia a dia</h2>
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead><tr><th>Dia</th><th class="num">Pelos e-commerces</th><th class="num">Site</th><th class="num">Reppos</th><th class="num">Yalo</th></tr></thead>
+  <tbody>
+  {% for d in e.evolucao if not d.futuro and d.total is not none %}
+  <tr><td>{{ "%02d"|format(d.dia) }}/{{ "%02d"|format(e.month) }}</td><td class="num"><strong>{{ p(d.total) }}</strong></td>
+    <td class="num">{{ p(d.site) }}</td><td class="num">{{ p(d.reppos) }}</td><td class="num">{{ p(d.yalo) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="ajuda">Porcentagem das vendas de cada dia que entrou por cada e-commerce. Na TV, as telas “E-commerces” e “E-commerce em destaque” mostram isso só em porcentagens.</p>
+{% endif %}
+{% endblock %}

@@ -13,6 +13,7 @@ from typing import Callable
 from .calendario import tv_agenda
 from .db import Database, log_event
 from .demands import Demand, board, is_overdue, tv_card
+from .ecommerce import tv_ecommerce, tv_ecommerce_frases
 from .envios import tv_envios
 from .ia import tv_destaques
 from .paineis import (tv_focos, tv_fornecedores, tv_metas_dia, tv_metas_mes, tv_televendas, tv_televendas_comparativo,
@@ -89,12 +90,37 @@ SCREENS: list[Screen] = [
     Screen("televendas", "Televendas por pasta", 20, tv_televendas),
     Screen("televendas-comparativo", "Televendas × pastas", 15, tv_televendas_comparativo),
     Screen("televendas-frases", "Televendas em destaque", 20, tv_televendas_frases),
+    # e-commerces (fase 31): por onde entrou o financeiro (site, Reppos, Yalo, ION...), pela 335 ligada à 8081
+    Screen("ecommerce", "E-commerces", 20, tv_ecommerce),
+    Screen("ecommerce-frases", "E-commerce em destaque", 20, tv_ecommerce_frases),
     # envios do Pombo (fase 9): só entra com a pasta do histórico configurada e algum envio hoje
     Screen("envios", "Envios do dia", 15, tv_envios),
     # Hub com IA (modo demonstração): frases sobre os números, escritas pela IA a cada atualização das planilhas
     Screen("destaques", "Destaque do dia", 20, tv_destaques),
 ]
 SCREEN_IDS = {s.id for s in SCREENS}
+
+# para as páginas de configuração: o grupo e uma frase sobre cada tela. Fora o Quadro, toda tela é uma opção:
+# cada uma é ligada ou desligada à vontade, no modo Padrão (Configurações) e em cada modo (Modos da TV)
+SCREEN_HELP: dict[str, tuple[str, str]] = {
+    "quadro": ("Equipe", "As demandas de todos. Fica sempre na rotação do Padrão."),
+    "trilhas": ("Equipe", "A trilha de horários de cada analista hoje."),
+    "prazos": ("Equipe", "Demandas atrasadas e as que vencem na semana."),
+    "agenda": ("Equipe", "Compromissos, feriados e ausências de hoje e dos próximos dias."),
+    "rotinas-mes": ("Equipe", "O calendário do mês com as rotinas e a agenda."),
+    "prioridades": ("Equipe", "As prioridades do início do mês, até tudo estar feito."),
+    "metas-mes": ("Vendas", "Metas do mês por pasta, financeiro e positivação."),
+    "metas-dia": ("Vendas", "Metas do dia por pasta."),
+    "produtos-foco": ("Vendas", "Produtos foco: positivação e financeiro."),
+    "fornecedores": ("Vendas", "Tudo o que saiu dos fornecedores de cada pasta."),
+    "televendas": ("Televendas", "O Televendas em cada pasta, no mês e no dia."),
+    "televendas-comparativo": ("Televendas", "O Televendas lado a lado com as pastas."),
+    "televendas-frases": ("Televendas", "Frases sobre o Televendas, uma de cada vez."),
+    "ecommerce": ("E-commerces", "Site, Reppos e Yalo: a parte de cada canal e o peso em cada pasta. Precisa da 335."),
+    "ecommerce-frases": ("E-commerces", "Frases sobre os e-commerces, uma de cada vez. Precisa da 335."),
+    "envios": ("Integrações", "Os envios do Pombo de hoje."),
+    "destaques": ("Integrações", "Frases escritas pela IA (só no modo demonstração)."),
+}
 
 
 # ---------- configurações ----------

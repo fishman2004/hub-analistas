@@ -1,4 +1,4 @@
-"""Gera as 6 planilhas de exemplo dos painéis em tools/exemplos/, com dados 100% FICTÍCIOS.
+"""Gera as planilhas de exemplo dos painéis em tools/exemplos/, com dados 100% FICTÍCIOS.
 
 Mesmas colunas e formatos das planilhas de verdade (docs/paineis.md), para testar o Hub e
 apresentar os painéis sem expor números da empresa:
@@ -142,6 +142,47 @@ def generate(out: Path = OUT, month_start: date = MONTH_START, last_day: date = 
             br = lambda x: f"{x:.2f}".replace(".", ",")
             w.writerow([sid, sname, sup, order, status, d.strftime("%d/%m/%Y"), client[0], client[1], product[0],
                         product[1], product[2][0], product[2][1], 12, qty, br(value), br(qty / 12)])
+    generate_335(out)
+
+
+# emitentes da 335: o ION (app dos vendedores), os três e-commerces e pessoas que digitam pedidos (fictícias)
+EMITENTES = [("FORCA DE VENDAS", 70), ("E-COMMERCE POLYBALAS", 9), ("ECOM REPPOS", 14), ("YALO - NOVA LIZ", 25),
+             ("DIGITADOR BRINDES", 3)]
+ONDE = {"ECOM REPPOS": "BF", "YALO - NOVA LIZ": "C"}  # pastas que cada e-commerce atende
+# quanto cada pasta puxa para o e-commerce (fictício, para as barras variarem)
+ECOM_PESO = {"A": 1.4, "B": .8, "C": 1.1, "D": .5, "E": 1.0, "F": .7, "G": 1.6}
+
+
+def generate_335(out: Path = OUT) -> None:
+    """A 335 de exemplo, a partir da 8081 de exemplo: um pedido por linha, sem cabeçalho e separada por
+    vírgula, com as mesmas 22 colunas do sistema. Só o número do pedido (1ª) e o emitente (17ª) importam."""
+    rnd = random.Random(335)
+    pedidos = {}
+    with open(out / (FILES_BY_KEY["vendas"].base + ".csv"), encoding="cp1252", newline="") as f:
+        reader = csv.reader(f, delimiter=";")
+        next(reader)
+        for r in reader:
+            p = pedidos.setdefault(r[3], {"rca": r[0], "nome": r[1], "pos": r[4], "data": r[5], "cliente": r[6],
+                                          "nome_cliente": r[7], "valor": 0.0})
+            p["valor"] += float(r[14].replace(",", "."))
+    br = lambda x: f"{x:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    with open(out / (FILES_BY_KEY["pedidos"].base + ".TXT"), "w", newline="", encoding="cp1252") as f:
+        w = csv.writer(f, delimiter=",", quoting=csv.QUOTE_MINIMAL)
+        for numero, p in sorted(pedidos.items()):
+            pasta = p["nome"][0]
+            if "TLV" in p["nome"]:
+                emitente = rnd.choice(["TELEVENDAS UM", "TELEVENDAS DOIS"])
+            else:
+                peso = ECOM_PESO.get(pasta, 1)
+                # como hoje: o site em todas as pastas, a Reppos só na B e na F, a Yalo só na C
+                nomes = [n for n, _ in EMITENTES if pasta in ONDE.get(n, pasta)]
+                pesos = [k * (peso if n not in ("FORCA DE VENDAS", "DIGITADOR BRINDES") else 1)
+                         for n, k in EMITENTES if n in nomes]
+                emitente = rnd.choices(nomes, pesos)[0]
+            hora = rnd.randint(7, 18)
+            w.writerow([numero, "", 1, 1, 181000 + rnd.randint(0, 400), 1, p["data"], p["pos"], p["cliente"],
+                        p["nome_cliente"], br(p["valor"]), br(p["valor"]), "BK", 2690000 + int(numero) % 10000,
+                        hora, rnd.randint(0, 59), emitente, p["rca"], "-", p["nome"], 5, 28])
 
 
 if __name__ == "__main__":

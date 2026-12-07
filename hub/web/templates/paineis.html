@@ -14,7 +14,7 @@
   <p><code class="caminho">{{ snap.folder }}</code></p>
   <p class="ajuda">Salve (ou exporte) as planilhas nesta pasta com os nomes abaixo, em <code>.xlsx</code> ou <code>.csv</code>.{% if user.is_admin %} Também dá para enviar por aqui. A pasta muda em <a href="/configuracoes">Configurações</a>.{% endif %} Quando um arquivo muda, a TV se atualiza sozinha.</p>
   {% if stale %}<div class="aviso" role="status">As vendas estão desatualizadas: o arquivo é de {{ snap.status('vendas').modified.strftime('%d/%m às %H:%M') }}. A TV mostra esse aviso junto dos painéis.</div>{% endif %}
-  {% for message in snap.errors + (snap.metas.warnings if snap.metas else []) + (snap.focos.warnings if snap.focos else []) %}
+  {% for message in snap.errors + (snap.metas.warnings if snap.metas else []) + (snap.focos.warnings if snap.focos else []) + (snap.ecommerce.warnings if snap.ecommerce else []) %}
   <div class="aviso" role="status">{{ message }}</div>
   {% endfor %}
   <table class="tabela">
@@ -28,7 +28,7 @@
       {% if user.is_admin %}
       <td>
         <form class="envio" method="post" action="/paineis/enviar/{{ f.key }}" enctype="multipart/form-data">
-          <input type="file" name="arquivo" accept=".xlsx,.xlsm,.csv" required aria-label="Planilha {{ f.label }}">
+          <input type="file" name="arquivo" accept="{{ '.txt,.TXT,.csv' if f.key == 'pedidos' else '.xlsx,.xlsm,.csv' }}" required aria-label="Planilha {{ f.label }}">
           <button>Enviar</button>
         </form>
       </td>
