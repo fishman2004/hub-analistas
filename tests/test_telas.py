@@ -37,7 +37,8 @@ PANELS = {"metas-mes": "20", "metas-dia": "15", "produtos-foco": "15", "forneced
           "agenda": "15",  # fase 13
           "rotinas-mes": "25",  # fase 19
           "trilhas": "25",  # fase 20
-          "televendas": "20", "televendas-comparativo": "15", "televendas-frases": "20"}  # fase 29
+          "televendas": "20", "televendas-comparativo": "15", "televendas-frases": "20",  # fase 29
+          "ecommerce": "20", "ecommerce-frases": "20"}  # fase 30
 
 
 def ids(db, now=at(12)):

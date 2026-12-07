@@ -111,6 +111,7 @@ Como na tela Hoje do Pombo, o que já foi enviado ou tentado vale mais que as li
 | `hub/tvcontrole.py` | Pausa da TV pelo app (pausar, trocar, página, retomar) e qual tela está na TV agora |
 | `hub/drive.py` | Base 8081 do Google Drive: configuração da ponte e da chave, o download que confere a planilha antes de trocar a da TV e o laço em segundo plano (fase 22) |
 | `hub/paineis.py` | Painéis de dados: pasta, os arquivos, cálculo das metas, cache e o que vai para a TV |
+| `hub/ecommerce.py` | E-commerces (fase 30): lê a 335 (só o número do pedido e o canal do emitente), liga à 8081 pelo `NUMERO PEDIDO` e calcula a parte de cada canal no mês, no dia, por pasta e por fornecedor; a página E-commerces e as duas telas da TV |
 | `hub/horas.py` | Banco de horas: saldo base, lançamentos, saldo calculado, importação da planilha do RH e exportação |
 | `hub/planilhas.py` | Leitura de CSV e XLSX (cabeçalho sem acento, número e data em formato brasileiro) |
 | `hub/prioridades.py` | Prioridades do mês: a lista, quem fez, prazo e atrasadas, a lista padrão e o que vai para a TV |

@@ -30,20 +30,27 @@ def normalize(name: object) -> str:
     return re.sub(r"\s+", " ", text).strip().upper()
 
 
-def read_rows(path: Path, columns: dict[str, str]) -> list[dict]:
+def raw_rows(path: Path):
+    """Todas as linhas do arquivo, como listas, sem tratar cabeçalho. O .txt é lido como CSV (o sistema
+    exporta assim alguns relatórios, como a 335)."""
+    suffix = path.suffix.lower()
+    if suffix in (".csv", ".txt"):
+        return _csv_rows(path)
+    if suffix in (".xlsx", ".xlsm"):
+        return _xlsx_rows(path)
+    raise PlanilhaError(f"Formato {suffix or 'sem extensão'} não é aceito: use {', '.join(EXTENSIONS)}.")
+
+
+def read_rows(path: Path, columns: dict[str, str], optional: dict[str, str] | None = None) -> list[dict]:
     """Lê só as colunas pedidas ({chave: nome da coluna}) e devolve uma lista de {chave: valor}.
 
     Falta de coluna é erro (com o nome do que faltou); colunas a mais são ignoradas, então nomes de
-    clientes e vendedores nem chegam a ser guardados.
+    clientes e vendedores nem chegam a ser guardados. As colunas de `optional` vêm como None quando
+    o arquivo não tem.
     """
-    suffix = path.suffix.lower()
-    if suffix == ".csv":
-        rows = _csv_rows(path)
-    elif suffix in (".xlsx", ".xlsm"):
-        rows = _xlsx_rows(path)
-    else:
-        raise PlanilhaError(f"Formato {suffix or 'sem extensão'} não é aceito: use {', '.join(EXTENSIONS)}.")
-    rows = iter(rows)
+    if path.suffix.lower() == ".txt":
+        raise PlanilhaError(f"Formato .txt não é aceito: use {', '.join(EXTENSIONS)}.")
+    rows = iter(raw_rows(path))
     header = None
     for row in rows:
         if any(v not in (None, "") for v in row):
@@ -61,11 +68,21 @@ def read_rows(path: Path, columns: dict[str, str]) -> list[dict]:
             missing.append(column)
     if missing:
         raise PlanilhaError("Faltam as colunas: " + ", ".join(missing) + ".")
+    absent = []
+    for key, column in (optional or {}).items():
+        wanted = normalize(column)
+        if wanted in header:
+            positions[key] = header.index(wanted)
+        else:
+            absent.append(key)
     out = []
     for row in rows:  # continua de onde o cabeçalho parou
         if not any(v not in (None, "") for v in row):
             continue  # linha em branco no meio ou no fim
-        out.append({key: (row[i] if i < len(row) else None) for key, i in positions.items()})
+        item = {key: (row[i] if i < len(row) else None) for key, i in positions.items()}
+        for key in absent:
+            item[key] = None
+        out.append(item)
     return out
 
 

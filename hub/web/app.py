@@ -26,7 +26,8 @@ from ..envios import (channel_text, count_text, history_folder, pombo_config, ru
 from ..envios import store_for as envios_store
 from ..gestor import DUE_FILTERS, can_open, filter_demands, team_summary
 from .. import horas
-from ..paineis import STALE_MAX, STALE_MIN, panel_config, save_panel_config, save_upload, stale_hours, store_for
+from .. import ecommerce
+from ..paineis import MESES, STALE_MAX, STALE_MIN, panel_config, save_panel_config, save_upload, stale_hours, store_for
 from ..presence import STATUSES, presence_board, set_status
 from ..rotinas import (WEEKDAY_LABELS, alerts_today, can_manage, create_suggested, get_routine, list_routines,
                        remove_routine, save_routine, set_routine_active, start_test_alert, tv_alerts, weekdays_label)
@@ -2104,6 +2105,14 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
                             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
     # ---------- envios do Pombo ----------
+
+    @app.get("/ecommerce", response_class=HTMLResponse)
+    def ecommerce_pagina(request: Request):
+        user = me(request)
+        if user is None:
+            return to_login()
+        snap, data = ecommerce.ecommerce_page(db)
+        return page(request, "ecommerce.html", user, snap=snap, e=data, meses=MESES)
 
     @app.get("/envios", response_class=HTMLResponse)
     def envios_do_dia(request: Request):
