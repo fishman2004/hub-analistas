@@ -36,12 +36,13 @@
     }
   }
 
-  // uma barra por pasta, empilhando site, Reppos e Yalo: a parte das vendas da pasta que veio de cada e-commerce
+  // uma barra por pasta, empilhando site, Reppos e Yalo: a parte das vendas da pasta que veio de cada e-commerce.
+  // Nem todo e-commerce atende todas as pastas (a Reppos e a Yalo, só algumas): a barra mostra só os que venderam lá
   function pastas(caixa, lista) {
     caixa.replaceChildren();
     const escala = Math.max(20, ...lista.map((p) => (p.fin || 0) + 8));
     for (const p of lista) {
-      const linha = el("div", "linha-pasta");
+      const linha = el("div", "linha-pasta ecom-pasta");
       linha.append(letraPasta(p.pasta));
       const trilho = el("div", "trilho ecom-pilha");
       for (const [k] of LOJAS) {
@@ -50,7 +51,10 @@
         parte.style.width = (p[k] / escala) * 100 + "%";
         trilho.append(parte);
       }
-      linha.append(trilho, el("div", "pct", textoPct(p.fin)));
+      // o site é o e-commerce que todas as pastas usam: é ele que compara as pastas de igual para igual
+      const site = el("div", "ecom-site");
+      site.append(el("i", "canal-site"), document.createTextNode("site " + textoPct(p.site)));
+      linha.append(trilho, el("div", "pct", textoPct(p.fin)), site);
       caixa.append(linha);
     }
   }

@@ -86,6 +86,7 @@ def test_shares_by_channel_folder_and_day():
     assert ec["dia_pct"] == 38  # dia 17: 300 de 800
     pastas = {p["pasta"]: p for p in e["pastas"]}
     assert pastas["A"]["fin_pct"] == 32 and pastas["A"]["site"] == 32  # 200 de 630
+    assert pastas["A"]["yalo"] is None and pastas["A"]["canais"] == ["site"]  # sem venda da Yalo na A: vazio
     assert pastas["B"]["fin_pct"] == 94 and pastas["B"]["yalo"] == 94  # 300 de 320
     assert e["fornecedores"][0]["nome"] == "GRUPO Y" and len(e["fornecedores"]) == 3 and e["fornecedores"][0]["pct"] == 94
     dia16, dia17 = e["evolucao"][15], e["evolucao"][16]
@@ -105,8 +106,10 @@ def test_sentences_have_no_money():
     frases = ecommerce_frases(compute_ecommerce(pedidos, vendas, FORN))
     textos = [f["destaque"] + " " + f["texto"] for f in frases]
     assert textos[0].startswith("34% de tudo o que a Polybalas vendeu no mês entrou pelos e-commerces")
-    assert any(t.startswith("Site Polybalas é o e-commerce que mais vende") for t in textos)
-    assert any(t.startswith("B é a pasta onde o e-commerce mais pesa: 100%") for t in textos)
+    assert any(t.startswith("Site é o e-commerce que mais vende") for t in textos)
+    # a Yalo só vendeu na B: ganha frase própria; o site, que todas usam, compara as pastas
+    assert any(t.startswith("Yalo vende só na pasta B: responde por 100% das vendas da pasta") for t in textos)
+    assert not any("mais vende pelo site" in t for t in textos)  # o site só vendeu na A: não há comparação
     for t in textos:
         for number in ("1234", "4321", "999", "1.234"):
             assert number not in t
@@ -121,6 +124,12 @@ def test_examples_reach_the_tv_with_percentages_only(db):
     assert [c["id"] for c in tela["canais"]][:3] == ["site", "reppos", "yalo"]
     assert [p["pasta"] for p in tela["pastas"]] == list("ABCDEFG")
     assert 0 < tela["ecom"]["fin"] < 100
+    # nos exemplos, como hoje: a Reppos só na B e na F, a Yalo só na C
+    assert {p["pasta"] for p in tela["pastas"] if p["reppos"]} == {"B", "F"}
+    assert {p["pasta"] for p in tela["pastas"] if p["yalo"]} == {"C"}
+    frases = [f["destaque"] + " " + f["texto"] for f in data["ecommerce-frases"]["data"]["frases"]]
+    assert any(f.startswith("Reppos vende só nas pastas B e F") for f in frases)
+    assert any("mais vende pelo site" in f for f in frases)
     allowed = {"esperado", "fin", "dia", "cli", "total", "site", "reppos", "yalo"}
     for sid in ("ecommerce", "ecommerce-frases"):
         for path, value in walk(data[sid]["data"]):

@@ -105,8 +105,9 @@ Eu queria ver como estão as vendas nos e-commerces da Polybalas: o site (polyba
 - **Parte no financeiro:** valor do canal ÷ valor de tudo no mês (ou no último dia com venda).
 - **Clientes:** contagem distinta de cliente, como a positivação. Quem comprou pelo site e pelo ION conta nos dois, então as partes de clientes não somam 100%.
 - **Pasta:** a do vendedor do pedido na 8081. O pedido que o cliente faz no e-commerce fica com o vendedor dele, então dá para ver quais pastas mais vendem por e-commerce.
+- **Nem todo e-commerce atende todas as pastas.** Hoje, o site atende todas, a Reppos só a B e a F, e a Yalo só a C. Como isso pode mudar, o Hub não fixa essa lista: o e-commerce aparece na pasta quando vendeu nela no mês (sem venda, fica "—"). Para comparar as pastas de igual para igual, a TV mostra ao lado de cada barra a parte do **site**, e as frases comparam as pastas pelo site; a Reppos e a Yalo ganham frases próprias com o peso delas nas pastas que atendem.
 - **Sem meta:** ainda não há meta para o e-commerce, então as barras não têm cor de faixa; cada e-commerce tem uma cor própria (site azul, Reppos laranja, Yalo lilás), sempre com o nome ou a legenda ao lado.
-- **Frases:** parte do mês que entrou pelos e-commerces, quantos clientes compraram por eles, o e-commerce que mais vende, quantos clientes do e-commerce só compraram por ele, a pasta onde o e-commerce mais pesa, o pedido médio do e-commerce comparado ao do ION e a parte do dia.
+- **Frases:** parte do mês que entrou pelos e-commerces, quantos clientes compraram por eles, o e-commerce que mais vende, quantos clientes do e-commerce só compraram por ele, a pasta que mais vende pelo site, onde a Reppos e a Yalo vendem e quanto pesam lá, o pedido médio do e-commerce comparado ao do ION e a parte do dia.
 - **No app**, a página **E-commerces** (menu Dados) mostra os valores: financeiro, pedidos, pedido médio e clientes por canal, a tabela por pasta, os fornecedores que mais vendem pelos e-commerces e o dia a dia. A TV continua só com porcentagens.
 
 ## Leitura com cache

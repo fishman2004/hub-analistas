@@ -37,6 +37,10 @@ CANAIS = (
 NOMES = dict(CANAIS)
 ECOM = ("site", "reppos", "yalo")
 
+
+def nome_curto(canal: str) -> str:
+    return NOMES[canal].split(" · ")[0].replace("Site Polybalas", "Site")
+
 # a 335 vem sem cabeçalho: a 1ª coluna é o número do pedido e a 17ª o emitente
 COL_PEDIDO, COL_EMITENTE = 0, 16
 
@@ -169,11 +173,14 @@ def compute_ecommerce(pedidos: dict[str, str], vendas: list[Venda], fornecedores
     for pasta, p in sorted(pastas.items(), key=lambda kv: (kv[0] == "?", kv[0] == TLV, kv[0])):
         if pasta in ("?", TLV) and not p["ecom"]:
             continue
+        # nem todo e-commerce atende todas as pastas (em 12/2026: o site em todas, a Reppos só na B e na F, a
+        # Yalo só na C). Isso muda com o tempo, então vale o que as vendas do mês mostram: sem venda = vazio
+        canais_pasta = [k for k in ECOM if p[k]]
         pastas_out.append({"pasta": pasta, "valor": p["valor"], "ecom_valor": p["ecom"],
                            "fin_pct": _share(p["ecom"], p["valor"]),
                            "cli_pct": _share(len(p["clientes_ecom"]), len(p["clientes"])),
-                           "clientes_ecom": len(p["clientes_ecom"]),
-                           **{k: _share(p[k], p["valor"]) for k in ECOM}})
+                           "clientes_ecom": len(p["clientes_ecom"]), "canais": canais_pasta,
+                           **{k: _share(p[k], p["valor"]) if k in canais_pasta else None for k in ECOM}})
 
     # fornecedores pelo nome unificado (FORNECEDOR II), como nas outras telas: as divisões somam juntas
     grupos: dict[tuple, dict] = {}
@@ -235,15 +242,30 @@ def ecommerce_frases(e: dict) -> list[dict]:
     lojas = [c for c in e["canais"] if c["ecom"] and c["valor"] > 0]
     if len(lojas) >= 2 and ec["valor"] > 0:
         best = max(lojas, key=lambda c: c["valor"])
-        add(best["nome"].split(" · ")[0], f"é o e-commerce que mais vende: {_share(best['valor'], ec['valor'])}% do que entrou "
+        add(nome_curto(best["id"]), f"é o e-commerce que mais vende: {_share(best['valor'], ec['valor'])}% do que entrou "
                           "pelos e-commerces no mês.")
     if ec["exclusivos_pct"]:
         add(f"{ec['exclusivos_pct']}%", "dos clientes do e-commerce compraram só por ele no mês, sem pedido pelo "
                                         "vendedor ou pelo Televendas.")
-    pastas = [p for p in e["pastas"] if p["pasta"] not in ("?", TLV) and p["fin_pct"]]
-    if pastas:
-        best = max(pastas, key=lambda p: p["fin_pct"])
-        add(best["pasta"], f"é a pasta onde o e-commerce mais pesa: {best['fin_pct']}% das vendas da pasta no mês.")
+    # entre pastas, a comparação justa é pelo e-commerce que todas usam (o site); os que atendem só
+    # algumas pastas ganham uma frase própria, com o peso deles nessas pastas
+    pastas = [p for p in e["pastas"] if p["pasta"] not in ("?", TLV)]
+    comuns = [k for k in ECOM if pastas and all(p[k] for p in pastas)]
+    for canal in comuns[:1]:
+        best = max(pastas, key=lambda p: p[canal])
+        add(best["pasta"], f"é a pasta que mais vende pelo {nome_curto(canal).lower()}: {best[canal]}% das vendas "
+                           "da pasta no mês.")
+    for canal in ECOM:
+        partes = [p for p in pastas if p[canal]]
+        if partes and canal not in comuns:
+            if len(partes) == 1:
+                add(nome_curto(canal), f"vende só na pasta {partes[0]['pasta']}: responde por {partes[0][canal]}% "
+                                       "das vendas da pasta no mês.")
+            else:
+                onde = ", ".join(p["pasta"] for p in partes[:-1]) + " e " + partes[-1]["pasta"]
+                pesos = ", ".join(f"{p[canal]}% da {p['pasta']}" for p in partes[:-1]) + \
+                    f" e {partes[-1][canal]}% da {partes[-1]['pasta']}"
+                add(nome_curto(canal), f"vende só nas pastas {onde}: responde por {pesos} no mês.")
     ion = next((c for c in e["canais"] if c["id"] == "ion"), None)
     if ion and ion["ticket"] and ec["ticket"]:
         diff = round((ec["ticket"] / ion["ticket"] - 1) * 100)
@@ -273,7 +295,7 @@ def tv_ecommerce(db: Database, now: datetime) -> dict | None:
     ec = e["ecom"]
     canais = [{"id": c["id"], "nome": c["nome"], "ecom": c["ecom"], "fin": c["fin_pct"], "dia": c["dia_pct"],
                "cli": c["cli_pct"]} for c in e["canais"]]
-    pastas = [{"pasta": p["pasta"], "fin": p["fin_pct"], "cli": p["cli_pct"], **{k: p[k] for k in ECOM}}
+    pastas = [{"pasta": p["pasta"], "fin": p["fin_pct"], "cli": p["cli_pct"], "canais": p["canais"], **{k: p[k] for k in ECOM}}
               for p in e["pastas"] if p["pasta"] not in ("?", TLV)]  # o Televendas não é pasta aqui
     evolucao = [{k: d[k] for k in ("dia", "util", "futuro", "total", *ECOM)} for d in e["evolucao"]]
     return {**_tv_header(db, snap, now), "is_workday": e["is_workday"],

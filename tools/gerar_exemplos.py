@@ -137,8 +137,9 @@ def generate(out: Path = OUT) -> None:
 
 
 # emitentes da 335: o ION (app dos vendedores), os três e-commerces e pessoas que digitam pedidos (fictícias)
-EMITENTES = [("FORCA DE VENDAS", 70), ("E-COMMERCE POLYBALAS", 9), ("ECOM REPPOS", 5), ("YALO - NOVA LIZ", 8),
+EMITENTES = [("FORCA DE VENDAS", 70), ("E-COMMERCE POLYBALAS", 9), ("ECOM REPPOS", 14), ("YALO - NOVA LIZ", 25),
              ("DIGITADOR BRINDES", 3)]
+ONDE = {"ECOM REPPOS": "BF", "YALO - NOVA LIZ": "C"}  # pastas que cada e-commerce atende
 # quanto cada pasta puxa para o e-commerce (fictício, para as barras variarem)
 ECOM_PESO = {"A": 1.4, "B": .8, "C": 1.1, "D": .5, "E": 1.0, "F": .7, "G": 1.6}
 
@@ -164,8 +165,10 @@ def generate_335(out: Path = OUT) -> None:
                 emitente = rnd.choice(["TELEVENDAS UM", "TELEVENDAS DOIS"])
             else:
                 peso = ECOM_PESO.get(pasta, 1)
-                nomes = [n for n, _ in EMITENTES]
-                pesos = [k * (peso if n not in ("FORCA DE VENDAS", "DIGITADOR BRINDES") else 1) for n, k in EMITENTES]
+                # como hoje: o site em todas as pastas, a Reppos só na B e na F, a Yalo só na C
+                nomes = [n for n, _ in EMITENTES if pasta in ONDE.get(n, pasta)]
+                pesos = [k * (peso if n not in ("FORCA DE VENDAS", "DIGITADOR BRINDES") else 1)
+                         for n, k in EMITENTES if n in nomes]
                 emitente = rnd.choices(nomes, pesos)[0]
             hora = rnd.randint(7, 18)
             w.writerow([numero, "", 1, 1, 181000 + rnd.randint(0, 400), 1, p["data"], p["pos"], p["cliente"],

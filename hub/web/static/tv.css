@@ -282,8 +282,8 @@ body.exportar { height: auto; overflow: auto; display: block; padding: 0; }
 .canal-yalo { background: #9887ef; fill: #9887ef; }
 .canal-ion { background: #6f7a86; } .canal-tlv { background: var(--pausa); }
 .canal-digitado, .canal-fora { background: #4a5868; }
-.ecom-tela { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; }
-.ecom-evolucao { grid-column: 1 / -1; min-height: 16rem; }
+.ecom-tela { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem; }
+.ecom-evolucao { grid-column: 1 / -1; min-height: 0; }
 .ecom-linha { display: grid; grid-template-columns: 16.5rem repeat(3, minmax(0, 1fr)); align-items: center; gap: 1.4rem; }
 .ecom-colunas h2 { margin: 0; white-space: nowrap; }
 .ecom-canais { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: .55rem; margin-top: .4rem; }
@@ -298,6 +298,13 @@ body.exportar { height: auto; overflow: auto; display: block; padding: 0; }
 .ecom-celula .pct { font-size: 1.7rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .ecom-nota { margin: .6rem 0 0; font-size: 1.1rem; color: var(--suave); }
 .ecom-pilha { display: flex; gap: 2px; }
+.ecom-pasta { grid-template-columns: 5rem 1fr 6rem 8.5rem; gap: 1rem; }
+.ecom-pasta .letra { height: 2.9rem; font-size: 2rem; }
+.ecom-pasta .trilho { height: 2rem; }
+.ecom-pasta .pct { font-size: 2.1rem; }
+.ecom-pastas { min-height: 0; gap: .35rem; }
+.ecom-site { display: flex; align-items: center; gap: .45rem; font-size: 1.4rem; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ecom-site i { width: .9rem; height: .9rem; border-radius: .25rem; flex: none; }
 .ecom-pilha .cheio { position: static; flex: none; border-radius: .3rem; }
 .legenda-item i.canal-site, .legenda-item i.canal-reppos, .legenda-item i.canal-yalo { border-radius: .25rem; }
 
