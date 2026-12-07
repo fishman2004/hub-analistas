@@ -124,3 +124,24 @@ def test_start_with_windows(tmp_path, monkeypatch):
     assert f.name == "Hub.cmd" and "Área de Trabalho" in f.read_text(encoding="oem")
     winsys.set_start_with_windows(False, Path("x"))
     assert not f.exists()
+
+
+def test_version_on_disk(tmp_path):
+    f = tmp_path / "__init__.py"
+    f.write_text('"""Hub."""\n\n__version__ = "9.9.9"\n', encoding="utf-8")
+    assert entry.version_on_disk(f) == "9.9.9"
+    assert entry.version_on_disk(tmp_path / "nao-existe.py") is None
+    assert entry.version_on_disk() == entry.__version__
+
+
+def test_server_stops_when_files_are_replaced(monkeypatch):
+    # copiaram a versão nova por cima com o Hub aberto: ele para sozinho para abrir a nova
+    class FakeServer:
+        should_exit = False
+
+    monkeypatch.setattr(entry.time, "sleep", lambda s: None)
+    versions = iter([entry.__version__, "9.9.9"])
+    monkeypatch.setattr(entry, "version_on_disk", lambda: next(versions))
+    server = FakeServer()
+    entry._watch_code(server, every=0)
+    assert server.should_exit and server.updated
