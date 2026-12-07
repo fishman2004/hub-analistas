@@ -19,6 +19,10 @@ Na página **Hub com IA**, em **Chave da IA**, cole a chave e clique em **Salvar
 - Sem chave, ou se a chamada falhar, tudo continua funcionando com **frases prontas do Hub**, feitas com os mesmos números. A página avisa o motivo. Assim a apresentação não trava.
 - Salvar a chave em branco apaga o arquivo.
 
+## Quanto a IA está sendo usada
+
+Em **Configurações → Uso da IA** (só administradores, e só no modo demonstração) aparecem as chamadas de hoje e do mês, quantas falharam, os tokens e o **custo estimado em dólar**, mais os últimos dias com uso e o que foi cada chamada (análise automática, pergunta ou teste da chave). As frases prontas do Hub, sem IA, não contam. O valor oficial continua em platform.claude.com, em **Usage**.
+
 ## O que ela mostra
 
 | Parte | Onde | O que faz |

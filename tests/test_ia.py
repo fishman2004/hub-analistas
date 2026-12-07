@@ -35,7 +35,8 @@ class FakeClient:
                                "boletins": [{"equipe": "Pasta A", "texto": "Bora, pasta A!"}]})
         else:
             text = "Resposta da IA."
-        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)])
+        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)],
+                               usage=SimpleNamespace(input_tokens=1000, output_tokens=500))
 
 
 @pytest.fixture
@@ -150,3 +151,33 @@ def test_pages(demo_db, monkeypatch):
     monkeypatch.delenv("HUB_DEMO")
     assert c.get("/ia").status_code == 404
     assert 'href="/ia"' not in c.get("/").text
+
+
+def test_usage_counter(demo_db):
+    ia.save_key("sk-ant-teste-123456789")
+    a = ia.Analyst(demo_db, client_factory=lambda key: FakeClient(), background=False)
+    a.get(NOW)
+    a.answer("Quem está melhor?")
+    failing = ia.Analyst(demo_db, client_factory=lambda key: FakeClient(fail=ia.IaError("x")), background=False)
+    failing.answer("De novo?")
+    u = ia.usage(demo_db, date.today())
+    assert u["hoje"]["chamadas"] == 3 and u["hoje"]["falhas"] == 1
+    assert u["hoje"]["entrada"] == 2000 and u["hoje"]["saida"] == 1000
+    assert u["hoje"]["custo"] == pytest.approx(2000 / 1e6 * 4 + 1000 / 1e6 * 20)
+    assert u["mes"]["chamadas"] == 3
+    assert dict(u["dias"][0]["tipos"]) == {"Análises automáticas": 1, "Perguntas": 2}
+
+
+def test_usage_only_in_admin_settings(demo_db, monkeypatch):
+    ia.record_usage(demo_db, datetime.now(), "teste", 100, 50)
+    c = TestClient(create_app(demo_db, clock=lambda: datetime.now()), base_url=BASE)
+    people = {p.name: p for p in list_people(demo_db)}
+    assert c.post("/entrar", data={"nome": "Carla Dias", "pin": "1234"}, follow_redirects=False).status_code == 303
+    assert "Uso da IA" not in c.get("/ia").text
+    assert c.get("/configuracoes").status_code == 403  # analista não abre Configurações
+    c.post("/sair")
+    assert c.post("/entrar", data={"nome": "Ana Souza", "pin": "1234"}, follow_redirects=False).status_code == 303
+    page = c.get("/configuracoes").text
+    assert "Uso da IA" in page and "Testes da chave: 1" in page
+    monkeypatch.delenv("HUB_DEMO")
+    assert "Uso da IA" not in c.get("/configuracoes").text
