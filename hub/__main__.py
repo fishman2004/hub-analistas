@@ -15,6 +15,7 @@ from .paths import data_dir
 from .winsys import open_tv, stop_hub_on_port
 
 PORT = 8800
+DEMO_PORT = 8899  # modo demonstração (demo.bat): outra porta, para abrir junto com o Hub de verdade
 BACKUP_EVERY_SECONDS = 24 * 3600
 log = logging.getLogger("hub")
 
@@ -102,6 +103,11 @@ def _backup_loop(db_path: Path) -> None:
 
 
 def main() -> None:
+    from .ia import is_demo
+
+    global PORT
+    if is_demo():
+        PORT = DEMO_PORT
     tv_url = f"http://127.0.0.1:{PORT}/tv"
     data = data_dir()
     handler = RotatingFileHandler(data / "hub.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
@@ -125,10 +131,15 @@ def main() -> None:
     keep_awake()
     db = Database(data_dir() / "hub.db")
     db.init()
+    if is_demo():
+        from .demo import prepare
+
+        prepare(db, datetime.now())  # primeira vez: a Distribuidora Exemplo, com dados fictícios
     server = uvicorn.Server(server_config(create_app(db)))
     threading.Thread(target=_backup_loop, args=(db.path,), daemon=True, name="copias").start()
-    threading.Thread(target=drive_loop, args=(db.path,), daemon=True, name="drive").start()
-    threading.Thread(target=phd_loop, args=(db.path,), daemon=True, name="phd").start()
+    if not is_demo():  # a demonstração não baixa a 8081 do Drive nem gera PHD
+        threading.Thread(target=drive_loop, args=(db.path,), daemon=True, name="drive").start()
+        threading.Thread(target=phd_loop, args=(db.path,), daemon=True, name="phd").start()
     threading.Timer(2.0, open_tv, args=(tv_url,)).start()
     log.info("Hub iniciado na porta %s", PORT)
     try:

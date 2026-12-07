@@ -36,7 +36,8 @@ PANELS = {"metas-mes": "20", "metas-dia": "15", "produtos-foco": "15", "forneced
           "envios": "15",  # fase 9
           "agenda": "15",  # fase 13
           "rotinas-mes": "25",  # fase 19
-          "trilhas": "25"}  # fase 20
+          "trilhas": "25",  # fase 20
+          "destaques": "20"}  # Hub com IA (demonstração)
 
 
 def ids(db, now=at(12)):

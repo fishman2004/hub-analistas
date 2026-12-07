@@ -49,9 +49,12 @@ Marcada **sempre pela própria pessoa**. O Hub não detecta nada sozinho: não o
 | Banco de horas | dentro do `hub.db` (a planilha do RH é lida e descartada, não fica guardada) | **Não** |
 | Histórico de envios do Pombo | a pasta do histórico de cada Pombo (em geral na rede). O Hub só lê e guarda na memória o mês atual | **Não** |
 | Cópias diárias (14 dias) | `%LOCALAPPDATA%\Hub\copias` | **Não** |
+| Chave da IA (demonstração) | `%LOCALAPPDATA%\Hub-demo\chave-ia.txt` ou a variável `ANTHROPIC_API_KEY`, só no PC | **Não** |
 | Dados de demonstração (inclusive um histórico do Pombo) | criados na hora por `tools/seed_demo.py`, com nomes **fictícios** | O script sim; os dados não |
 
 Nada sai da rede da empresa: sem nuvem, sem telemetria, sem terceiros. A única exceção, ligada por um administrador, é a **base 8081 do Google Drive** (fase 22): o Hub **baixa** a 8081 da conta Google da empresa por uma ponte que só responde com a chave. Do PC da sala para o Google só vão a chave e a data do último arquivo; nenhum dado do Hub sobe. O arquivo continua **Restrito** no Drive: não use "qualquer pessoa com o link" para a 8081.
+
+**Hub com IA:** só existe no modo demonstração (`demo.bat`), com dados fictícios. Para a API da IA vai só um resumo em porcentagens, nunca nomes de clientes, vendedores ou valores. Usar com dados reais depende da minha aprovação e da do gestor ([demo-ia.md](demo-ia.md)).
 
 ## Acesso
 
