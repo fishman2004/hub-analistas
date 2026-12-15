@@ -3,7 +3,7 @@
 Leva uns 20 minutos, a primeira vez. Precisa da conta Google que abre o arquivo da 8081 (a do gestor, ou a sua se o arquivo estiver compartilhado com você) e de um administrador do Hub.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Nada muda no banco.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Nada muda no banco.
 - No PC da sala, abra o navegador e entre em `https://script.google.com`. Se não abrir, o PC da sala não chega à internet: fale com a TI antes de continuar.
 - Confira no Drive que o arquivo da 8081 **não** está como "Qualquer pessoa com o link" (Compartilhar → Acesso geral → **Restrito**). Com a ponte, ninguém mais precisa do link público.
 

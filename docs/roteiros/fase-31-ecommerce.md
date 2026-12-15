@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com a TV da sala ligada e as planilhas dos painéis na pasta. Esta fase não muda o banco.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre.
 - Exporte a 335 do sistema e salve na pasta dos painéis com o nome `(BASE) - 335 - Pedidos Polybalas.TXT` (também dá para enviar pela página **Painéis**). Ela precisa cobrir o mesmo período da 8081.
 - A 8081 precisa ter a coluna `NUMERO PEDIDO` (já tem, na coluna D).
 

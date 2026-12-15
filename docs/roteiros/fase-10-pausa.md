@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com a TV da sala ligada e o app aberto no seu PC.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase não muda o banco.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase não muda o banco.
 - No menu do app, o link **Ver a TV** virou **TV da sala**. A TV continua abrindo pelo botão **Abrir a TV numa aba**, dentro dessa página.
 
 ## Na própria TV

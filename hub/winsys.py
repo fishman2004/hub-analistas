@@ -28,7 +28,7 @@ def set_start_with_windows(enabled: bool, project_dir: Path) -> None:
         f.parent.mkdir(parents=True, exist_ok=True)
         # o cmd.exe lê .cmd na página de código OEM; em UTF-8 "Área" viraria lixo
         encoding = "oem" if sys.platform == "win32" else "utf-8"
-        f.write_text(f'start "" /min "{Path(project_dir) / "iniciar.bat"}"\n', encoding=encoding)
+        f.write_text(f'start "" /min "{Path(project_dir) / "scripts" / "iniciar.bat"}"\n', encoding=encoding)
     else:
         f.unlink(missing_ok=True)
 

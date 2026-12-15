@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com o app aberto no seu PC. Use um analista e o gestor.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 15): o Hub faz uma cópia antes, na pasta `copias`.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 15): o Hub faz uma cópia antes, na pasta `copias`.
 
 ## Rotinas do mês
 1. Em **Calendário → Rotinas do mês**, no quadro **Hoje**, cada rotina tem **✓ Feita** e **💬 Justificar**.

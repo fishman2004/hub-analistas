@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com o seu celular e um PC da sala. Faça depois da fase 17 (entrar pelo nome).
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Nada muda no banco.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Nada muda no banco.
 - Ligue o celular na **Wi-Fi da empresa** (a dos funcionários). Desligue os dados móveis durante o teste, para ter certeza de que ele está usando a Wi-Fi.
 
 ## No PC: a página No celular

@@ -3,7 +3,7 @@
 Leva uns 5 minutos, com a TV da sala ligada. Esta fase não muda o banco.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre.
 
 ## Passos
 1. Na **Agenda** (Calendário), cadastre um compromisso da equipe para hoje e outro para outro dia do mês, com hora.

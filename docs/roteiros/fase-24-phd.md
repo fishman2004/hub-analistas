@@ -4,7 +4,7 @@ Leva uns 15 minutos. Precisa de um administrador do Hub, da 8081 lida em Painéi
 do Pombo atualizado (com "Print da planilha") no PC de um analista.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Nada muda no banco.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Nada muda no banco.
 
 ## Gerar
 1. Abra **Painéis**. O quadro **PHD automático** já mostra "Gerado em ..." com um arquivo por pasta (o Hub

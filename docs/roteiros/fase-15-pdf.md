@@ -3,7 +3,7 @@
 Leva uns 10 minutos, no seu PC, com a TV da sala ligada. Use o Edge (ou o Chrome).
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase não muda o banco.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase não muda o banco.
 
 ## Uma tela
 1. No app, abra **TV da sala**. Em **Ver uma tela no meu PC**, cada tela tem **Exportar PDF**. Clique no de **Metas do mês**.

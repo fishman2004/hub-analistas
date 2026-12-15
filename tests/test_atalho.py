@@ -34,7 +34,7 @@ def test_failure_only_warns(desk, monkeypatch, capsys):
 
     monkeypatch.setattr(subprocess, "run", blocked)
     assert atalho.main(["criar"]) == 1
-    assert "iniciar.bat" in capsys.readouterr().out
+    assert "Hub.exe" in capsys.readouterr().out
 
 
 def test_remove_only_the_shortcut(desk):

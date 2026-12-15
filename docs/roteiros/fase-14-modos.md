@@ -3,7 +3,7 @@
 Leva uns 15 minutos, com a TV da sala ligada e o app aberto no seu PC.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 10), com cópia antes.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 10), com cópia antes.
 - Os tempos que estavam em **Configurações → Telas da TV** continuam iguais: eles viraram o modo **Padrão**.
 
 ## Os modos prontos

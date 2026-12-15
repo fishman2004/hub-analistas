@@ -1,9 +1,9 @@
 @echo off
 rem Abre o Hub em modo demonstracao (empresa ficticia "Distribuidora Exemplo"), com a Chave API IA.
 rem Usa outra pasta de dados (%LOCALAPPDATA%\Hub-demo) e outra porta (8899): nao mexe no Hub de verdade.
-cd /d "%~dp0"
+cd /d "%~dp0.."
 if not exist ".venv\Scripts\pythonw.exe" (
-  echo  O Hub ainda nao foi instalado. Rode instalar.bat primeiro.
+  echo  O Hub ainda nao foi instalado. Abra o Instalar.exe primeiro.
   pause
   exit /b 1
 )

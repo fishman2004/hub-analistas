@@ -4,8 +4,8 @@ Montei uma versão de demonstração do Hub com Chave API IA para apresentar a q
 
 ## Como abrir
 
-1. Rode `instalar.bat` uma vez (ele instala também a biblioteca da API de IA).
-2. Dê dois cliques em **`demo.bat`**.
+1. Rode `Instalar.exe` uma vez (ele instala também a biblioteca da API de IA).
+2. Dê dois cliques em **`Demo.exe`**.
 3. A TV abre em `http://127.0.0.1:8899/tv`. O app fica em `http://127.0.0.1:8899`: entre como **Ana Souza**, PIN **1234**, e abra **Dados → Hub com Chave API IA**.
 
 A demonstração usa outra pasta de dados (`%LOCALAPPDATA%\Hub-demo`) e outra porta (8899). Dá para abrir junto com o Hub de verdade, sem mexer nele. Para começar do zero, feche o Hub da demonstração e apague a pasta `Hub-demo`.

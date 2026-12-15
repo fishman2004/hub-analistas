@@ -1,6 +1,6 @@
 @echo off
 rem Instala o Hub no PC reserva da sala. Nao precisa de administrador.
-cd /d "%~dp0"
+cd /d "%~dp0.."
 echo.
 echo  Instalando o Hub dos Analistas...
 echo.
@@ -22,13 +22,16 @@ if errorlevel 1 ( echo  Falha ao criar o ambiente. & pause & exit /b 1 )
 if errorlevel 1 ( echo  Falha ao instalar as dependencias. Verifique a internet. & pause & exit /b 1 )
 
 rem abre o Hub sozinho quando o Windows iniciar
-".venv\Scripts\python.exe" -c "from pathlib import Path; from hub.winsys import set_start_with_windows; set_start_with_windows(True, Path(r'%~dp0.'))"
+".venv\Scripts\python.exe" -c "from pathlib import Path; from hub.winsys import set_start_with_windows; set_start_with_windows(True, Path(r'%CD%'))"
 
-rem atalho com icone na Area de Trabalho (se falhar, o iniciar.bat continua valendo)
+rem versoes antigas deixavam os .bat na pasta principal; agora eles ficam em scripts
+for %%F in (iniciar.bat instalar.bat demo.bat desinstalar.bat) do if exist "%%F" del /f /q "%%F"
+
+rem atalho na Area de Trabalho (se falhar, o Hub.exe continua valendo)
 ".venv\Scripts\python.exe" -m hub.atalho criar
 
 echo.
-echo  Pronto! De dois cliques no atalho "Hub dos Analistas" da Area de Trabalho (ou em iniciar.bat)
+echo  Pronto! De dois cliques no atalho "Hub dos Analistas" da Area de Trabalho (ou no Hub.exe)
 echo  (o Hub tambem vai abrir sozinho quando o Windows iniciar)
 echo.
 pause

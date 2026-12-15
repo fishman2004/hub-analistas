@@ -1,6 +1,6 @@
 # Roteiro de teste · Fase 1 · Tema claro/escuro
 
-Leva uns 5 minutos. Faça depois de atualizar o PC da sala (extrair o ZIP por cima e rodar `instalar.bat`).
+Leva uns 5 minutos. Faça depois de atualizar o PC da sala (extrair o ZIP por cima e rodar `Instalar.exe`).
 
 1. **No seu PC**, abra o Hub no navegador (`http://NOME-DO-PC-RESERVA:8800`). No canto direito do cabeçalho aparece o botão **Tema: automático**.
 2. Clique nele uma vez: vira **Tema: claro** e a tela fica clara. Clique de novo: **Tema: escuro**. De novo: volta ao **automático**, que segue o modo do Windows (Configurações › Personalização › Cores).

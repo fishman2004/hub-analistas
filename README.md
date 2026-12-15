@@ -8,7 +8,7 @@
 Presença da equipe e quadro de demandas (A fazer · Fazendo · Concluído hoje), lançado por cada analista no próprio PC.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.29.0-2f6f9f" alt="Versão 1.29.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.30.0-2f6f9f" alt="Versão 1.30.0">
   <img src="https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/Windows-sem%20administrador-0078D4" alt="Windows, sem administrador">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2e8b57" alt="Licença MIT"></a>
@@ -82,12 +82,12 @@ flowchart LR
 
 1. Python 3.12+ "só para mim" ([passo a passo](docs/instalacao.md)).
 2. Baixe o projeto (**Code › Download ZIP**) e extraia numa pasta fixa.
-3. Dois cliques em **`instalar.bat`**. Ele também faz o Hub abrir junto com o Windows e cria o atalho **Hub dos Analistas**, com ícone, na Área de Trabalho.
-4. Dois cliques no atalho (ou em **`iniciar.bat`**). A TV abre em tela cheia. Se ela não tocar o aviso das rotinas, [libere o som no Edge](docs/roteiros/fase-7-rotinas.md#som-na-tv).
+3. Dois cliques em **`Instalar.exe`** ([e se o Windows avisar ou a empresa bloquear?](docs/instalacao.md#os-arquivos-da-pasta)). Ele também faz o Hub abrir junto com o Windows e cria o atalho **Hub dos Analistas**, com ícone, na Área de Trabalho.
+4. Dois cliques no atalho (ou em **`Hub.exe`**). A TV abre em tela cheia. Se ela não tocar o aviso das rotinas, [libere o som no Edge](docs/roteiros/fase-7-rotinas.md#som-na-tv).
 5. Em outro PC, abra `http://NOME-DO-PC-RESERVA:8800` e clique em **Criar o primeiro administrador**. Depois, cada pessoa pede o cadastro na tela Entrar e você aprova em **Pessoas** (ou cadastra a equipe direto em **Pessoas**).
 6. Usa o Pombo? Em **Configurações → Pombo**, informe a pasta do histórico (a mesma escolhida no Pombo de cada analista, em Configurações › Pasta do histórico). Os envios de hoje aparecem na página **Envios** e na TV.
 
-Para tirar o Hub do PC, dois cliques em **`desinstalar.bat`** (ele pergunta antes o que fazer com os dados: manter, guardar uma cópia na Área de Trabalho ou apagar). [Detalhes](docs/instalacao.md#desinstalar).
+Para tirar o Hub do PC, dois cliques em **`Desinstalar.exe`** (ele pergunta antes o que fazer com os dados: manter, guardar uma cópia na Área de Trabalho ou apagar). [Detalhes](docs/instalacao.md#desinstalar).
 
 Primeira vez na empresa? Comece pelo [teste de rede](docs/primeiro-uso.md).
 
@@ -103,7 +103,7 @@ Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e u
 
 ### Demonstração com Chave API IA
 
-Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A Chave API IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
+Dois cliques em **`Demo.exe`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A Chave API IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
 
 ## Documentação
 

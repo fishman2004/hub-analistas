@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com a TV da sala ligada e as planilhas dos painéis na pasta. Esta fase não muda o banco.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre.
 - A planilha **Totais** precisa ter a linha **TLV** (META e CARTEIRA do Televendas). Sem ela, as 3 telas novas ficam fora da rotação.
 
 ## Passos

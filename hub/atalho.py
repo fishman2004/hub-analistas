@@ -1,7 +1,6 @@
-"""Atalho com ícone na Área de Trabalho. O instalar.bat cria e o desinstalar.bat remove.
+"""Atalho com ícone na Área de Trabalho. O Instalar.exe cria e o Desinstalar.exe remove.
 
-Um .bat não aceita ícone próprio no Windows, mas um atalho aceita. O atalho abre o Hub do mesmo
-jeito que o iniciar.bat. Só usa a biblioteca padrão e não precisa de administrador.
+O atalho abre o programa do mesmo jeito que o Hub.exe. Só usa a biblioteca padrão e não precisa de administrador.
 
     python -m hub.atalho criar
     python -m hub.atalho remover
@@ -67,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("  Atalho da Area de Trabalho removido.")
             return 0
     except Exception as exc:  # sem atalho o programa funciona igual: só avisa
-        print(f"  Nao consegui mexer no atalho ({exc}). Use o iniciar.bat.")
+        print(f"  Nao consegui mexer no atalho ({exc}). Use o Hub.exe.")
         return 1
     print(__doc__)
     return 2

@@ -3,7 +3,7 @@
 Leva uns 8 minutos. Use o gestor (ou um administrador) e dois analistas.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 16): o Hub faz uma cópia antes, na pasta `copias`. As rotinas de antes continuam com o mesmo responsável.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 16): o Hub faz uma cópia antes, na pasta `copias`. As rotinas de antes continuam com o mesmo responsável.
 
 ## Vários responsáveis
 1. Em **Rotinas**, no formulário, escolha o **Responsável principal** e marque, em **Outros responsáveis**, mais uma ou duas pessoas. **Salvar**.

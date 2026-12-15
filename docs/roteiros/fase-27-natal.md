@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com a TV da sala ligada e com som. Esta fase não muda o banco.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre.
 
 ## Ligar o tema
 1. Entre como administrador e abra **Configurações**. A primeira caixa é **🎄 Tema de Natal**.
@@ -23,7 +23,7 @@ Leva uns 10 minutos, com a TV da sala ligada e com som. Esta fase não muda o ba
 10. Na página **Rotinas**, clique em **Testar aviso na TV agora**: a TV toca **sinos** em vez do som de sempre, e a música baixa enquanto eles tocam.
 11. Na página **TV da sala**, troque para o modo **Reunião na sala**: a música para. Volte para o automático: ela recomeça.
 12. Com um teclado na TV, a tecla **M** desliga e liga a música (até recarregar a página).
-13. Se não tocar nada: confira o volume do PC da sala e se a TV foi aberta pelo `iniciar.bat` (ele abre o Edge com a permissão para tocar som).
+13. Se não tocar nada: confira o volume do PC da sala e se a TV foi aberta pelo `Hub.exe` (ele abre o Edge com a permissão para tocar som).
 
 ## Papai Noel e som dos avisos
 - Em **Configurações → 🎅 Papai Noel**, escolha onde ele passa, a cada quantos minutos e em que altura, e salve. **Ver passar aqui** mostra no seu PC; **Passar agora na TV** faz ele atravessar a TV da sala em até 5 segundos.

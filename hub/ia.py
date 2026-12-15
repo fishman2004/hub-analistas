@@ -7,7 +7,7 @@ Como funciona:
 - A cada atualização das planilhas, a análise é refeita sozinha, numa linha separada: a TV nunca espera.
 - Sem chave, ou se a chamada falhar, o Hub escreve frases prontas a partir dos mesmos números
   ("frases locais") e diz por que a IA não respondeu.
-- Por enquanto isto só liga no modo demonstração (demo.bat, dados fictícios). Usar com dados reais
+- Por enquanto isto só liga no modo demonstração (Demo.exe, dados fictícios). Usar com dados reais
   depende de aprovação minha e do gestor.
 
 A chave fica num arquivo do PC (chave-ia.txt na pasta de dados da demonstração) ou na variável
@@ -252,7 +252,7 @@ def _explain(exc: Exception) -> str:
     try:
         import anthropic
     except ImportError:
-        return "A biblioteca da API de IA não está instalada: rode o instalar.bat de novo."
+        return "A biblioteca da API de IA não está instalada: rode o Instalar.exe de novo."
     if isinstance(exc, anthropic.AuthenticationError):
         return "A chave foi recusada (vencida ou inválida). Confira a chave em Hub com Chave API IA."
     if isinstance(exc, anthropic.PermissionDeniedError):

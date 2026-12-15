@@ -3,7 +3,7 @@
 Leva uns 15 minutos, no seu PC, com a TV da sala ligada.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. O banco ganha duas tabelas novas (a cópia de antes fica na pasta de backups).
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. O banco ganha duas tabelas novas (a cópia de antes fica na pasta de backups).
 - Logo depois da atualização, as Prioridades funcionam como antes: nada muda até alguém ser ligado a uma pasta.
 
 ## Ligar as pessoas às pastas

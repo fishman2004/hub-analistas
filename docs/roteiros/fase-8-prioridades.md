@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com o app aberto em dois PCs (ou duas pessoas) e olhando para a TV.
 
 ## Antes de começar
-- Extraia o ZIP por cima e rode `instalar.bat`, como sempre. Esta fase não traz peça nova; ao abrir, o Hub copia o banco para `%LOCALAPPDATA%\Hub\copias` e prepara o lugar das prioridades sozinho, sem mexer nos dados.
+- Extraia o ZIP por cima e rode `Instalar.exe`, como sempre. Esta fase não traz peça nova; ao abrir, o Hub copia o banco para `%LOCALAPPDATA%\Hub\copias` e prepara o lugar das prioridades sozinho, sem mexer nos dados.
 
 ## Lista do mês
 1. Entre no app e abra **Prioridades** no menu. O título diz o mês ("Prioridades de outubro de 2026") e aparece o quadro **Lista padrão do mês** com os 4 itens: lançar a meta no sistema, confirmar o recebimento da meta com o gerente, entregar as comissões (até dia 10) e entregar as campanhas (até dia 15).

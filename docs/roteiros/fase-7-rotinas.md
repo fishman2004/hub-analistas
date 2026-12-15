@@ -3,7 +3,7 @@
 Leva uns 25 minutos, com o app aberto num PC e olhando (e ouvindo) a TV. Para não esperar até as 14:50, os passos usam uma **rotina de teste** com horário daqui a 2 ou 3 minutos; no fim, ela é desativada.
 
 ## Antes de começar
-- Depois de extrair o ZIP por cima, rode `instalar.bat` e reinicie o Hub (feche o `iniciar.bat` e abra de novo). Esta fase não traz dependência nova; a mudança no banco roda sozinha, com cópia antes.
+- Depois de extrair o ZIP por cima, rode `Instalar.exe` e reinicie o Hub (feche o `Hub.exe` e abra de novo). Esta fase não traz dependência nova; a mudança no banco roda sozinha, com cópia antes.
 - Confira que o som do PC da sala sai pela TV (ícone de som do Windows) e que a TV não está no mudo.
 
 ## Som na TV
@@ -12,7 +12,7 @@ O navegador só toca som numa página que alguém clicou, e na TV ninguém clica
 1. No Edge do PC da sala, abra uma aba nova e digite `edge://settings/content/mediaAutoplay`.
 2. Em **Permitir**, clique em **Adicionar** e digite `http://127.0.0.1:8800`. Adicione também `http://localhost:8800`.
    - Se a sua versão do Edge não mostrar a lista, escolha **Permitir** na opção "Controlar se áudio e vídeo são reproduzidos automaticamente" (vale para o Edge todo deste PC, que é só da TV).
-3. Feche o Edge e abra o Hub de novo pelo `iniciar.bat`.
+3. Feche o Edge e abra o Hub de novo pelo `Hub.exe`.
 4. Plano B, se nada disso der certo: depois que a TV abrir, **clique uma vez na tela da TV** com o mouse do PC da sala. O som fica liberado até a página recarregar.
 
 Se o som estiver bloqueado, a faixa do aviso aparece igual, com a frase "Som bloqueado pelo navegador".
@@ -45,7 +45,7 @@ Dá para fazer isto a qualquer hora, inclusive para conferir o som depois de mex
 10. Antes do horário, nada muda no quadro nem na TV.
 11. No horário: a TV **toca o aviso uma vez** e mostra a faixa "Hora da rotina · HH:MM Teste do Hub · até HH:MM" por cima da tela, por uns 20 segundos.
 12. Em até 5 segundos, o cartão "Teste do Hub" aparece em **A fazer** do responsável, no app e na TV, com o relógio "rotina HH:MM · até HH:MM" e as letras **B** e **C** apagadas (0/2).
-13. Recarregue a TV (F5 no PC da sala, ou feche e abra o `iniciar.bat`): o aviso **não** toca de novo.
+13. Recarregue a TV (F5 no PC da sala, ou feche e abra o `Hub.exe`): o aviso **não** toca de novo.
 
 ## Pastas
 14. Num PC de outra pessoa (não o responsável), abra o app: no topo aparece **Pastas para marcar** com o "Teste do Hub". Clique na letra **B**: ela fica verde, e o cartão vai para **Fazendo**. Na TV, a letra B fica cheia, com a cor da pasta (1/2).

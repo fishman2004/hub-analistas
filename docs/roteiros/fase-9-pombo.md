@@ -3,7 +3,7 @@
 Leva uns 20 minutos, com o app aberto num PC, o Pombo aberto no PC de um analista e olhando para a TV.
 
 ## Antes de começar
-- Extraia o ZIP por cima e rode `instalar.bat`, como sempre. Esta fase não traz peça nova.
+- Extraia o ZIP por cima e rode `Instalar.exe`, como sempre. Esta fase não traz peça nova.
 - Descubra a pasta do histórico do Pombo: no Pombo de um analista, **Configurações › Pasta do histórico** (por exemplo `Y:\Pombo\historico`). Todos os analistas precisam usar a **mesma** pasta.
 - No PC da sala, abra essa pasta no Explorador de Arquivos. Dentro dela deve haver uma pasta para cada analista (`ana-souza`, `carla-dias`...) com arquivos como `2026-10.csv`. Se o PC da sala não abrir a pasta, o Hub também não vai conseguir.
 

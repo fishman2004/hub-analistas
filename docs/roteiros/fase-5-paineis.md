@@ -3,7 +3,7 @@
 Leva uns 20 minutos, com o app aberto num PC e olhando para a TV.
 
 ## Antes de começar
-- Depois de extrair o ZIP por cima, rode `instalar.bat` de novo: esta fase traz uma peça nova (o leitor de `.xlsx`).
+- Depois de extrair o ZIP por cima, rode `Instalar.exe` de novo: esta fase traz uma peça nova (o leitor de `.xlsx`).
 - Tenha à mão as 6 planilhas do mês, com os nomes exatos (veja [paineis.md](../paineis.md#os-arquivos)).
 
 ## Pasta dos painéis

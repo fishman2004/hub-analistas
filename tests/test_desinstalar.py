@@ -106,7 +106,7 @@ def test_copia_sem_pasta_de_dados_falha_sem_criar_nada(tmp_path, monkeypatch):
 
 
 def test_desinstalar_bat_e_ascii_com_crlf():
-    bat = Path(__file__).resolve().parent.parent / "desinstalar.bat"
+    bat = Path(__file__).resolve().parent.parent / "scripts" / "desinstalar.bat"
     raw = bat.read_bytes()
     raw.decode("ascii")  # o cmd.exe lê na página de código OEM: nada de acentos
     assert b"\r\n" in raw and b"\n" not in raw.replace(b"\r\n", b"")

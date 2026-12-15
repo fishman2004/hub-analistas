@@ -529,7 +529,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
 
     @app.get("/versao")
     def versao():
-        # o iniciar.bat pergunta a versão do Hub que já está aberto: se for outra, fecha o antigo e abre o novo
+        # o Hub.exe pergunta a versão do Hub que já está aberto: se for outra, fecha o antigo e abre o novo
         return JSONResponse({"versao": __version__})
 
     # ---------- celular (fase 18) ----------
@@ -2038,7 +2038,7 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
     def ia_page(request: Request, user: Person, status_code: int = 200, **ctx) -> HTMLResponse:
         if not ia.is_demo():
             return page(request, "sem-permissao.html", user, 404,
-                        message="O Hub com Chave API IA só abre no modo demonstração (demo.bat), com dados fictícios.")
+                        message="O Hub com Chave API IA só abre no modo demonstração (Demo.exe), com dados fictícios.")
         analysis = ia.analyst_for(db).get(clock())
         return page(request, "ia.html", user, status_code, analysis=analysis, empresa=demo.COMPANY,
                     demo_day=demo.current_day(db), key_masked=ia.masked(ia.read_key()), key_file=ia.key_path(), **ctx)

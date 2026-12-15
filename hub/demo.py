@@ -1,6 +1,6 @@
 """Modo demonstração: o Hub com a "Distribuidora Exemplo", uma empresa fictícia.
 
-O demo.bat abre o Hub numa pasta de dados separada (%LOCALAPPDATA%\\Hub-demo), noutra porta (8899),
+O Demo.exe abre o Hub numa pasta de dados separada (%LOCALAPPDATA%\\Hub-demo), noutra porta (8899),
 com HUB_DEMO=1. Na primeira vez, prepara a equipe, as demandas e as planilhas fictícias (tools/seed_demo
 e tools/gerar_exemplos). O botão "Avançar o dia" grava a 8081 fictícia com mais um dia de vendas: os
 painéis, as frases e a análise da IA se atualizam sozinhos, como numa atualização de planilha de verdade.

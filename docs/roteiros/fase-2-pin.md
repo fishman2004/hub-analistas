@@ -3,7 +3,7 @@
 Leva uns 15 minutos. **Faça logo depois de atualizar**, antes da equipe abrir o Hub, porque quem criar o primeiro PIN vira administrador.
 
 ## Antes
-1. No PC da sala: extraia o ZIP por cima da pasta do Hub, rode `instalar.bat` e depois `iniciar.bat`.
+1. No PC da sala: extraia o ZIP por cima da pasta do Hub, rode `Instalar.exe` e depois `Hub.exe`.
 2. Confira que apareceu um arquivo `antes-da-v1-....db` em `%LOCALAPPDATA%\Hub\copias`. É a cópia do banco de antes da atualização.
 
 ## Eu entro primeiro

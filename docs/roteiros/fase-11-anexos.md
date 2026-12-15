@@ -3,7 +3,7 @@
 Leva uns 15 minutos, com o app aberto em dois PCs (ou duas pessoas). Tenha à mão uma planilha `.xlsx` e um PDF **sem dados sigilosos**.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala. Ao abrir, o Hub copia o banco para `%LOCALAPPDATA%\Hub\copias` e acrescenta os detalhes e os anexos sozinho, sem mexer nos dados.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala. Ao abrir, o Hub copia o banco para `%LOCALAPPDATA%\Hub\copias` e acrescenta os detalhes e os anexos sozinho, sem mexer nos dados.
 
 ## Descrição
 1. Abra uma demanda sua. Abaixo de "Prazo" aparece **Descrição**. Escreva duas linhas e clique em **Salvar**.

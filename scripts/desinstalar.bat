@@ -3,8 +3,8 @@ rem Desinstala o Hub deste PC (par do instalar.bat). Nao precisa de administrado
 rem Fecha o Hub, tira do "abrir com o Windows", cuida dos dados (manter, copiar ou apagar)
 rem e apaga os arquivos do programa desta pasta.
 setlocal
-cd /d "%~dp0"
-set "HUBDIR=%~dp0"
+cd /d "%~dp0.."
+set "HUBDIR=%CD%\"
 echo.
 echo  ==========================================
 echo   Desinstalar o Hub dos Analistas
@@ -14,7 +14,7 @@ echo  Isto vai:
 echo    - fechar o Hub, se estiver aberto;
 echo    - tirar o Hub do "abrir junto com o Windows";
 echo    - apagar os arquivos do programa desta pasta:
-echo      %HUBDIR%
+echo      "%HUBDIR%"
 echo  Antes, voce escolhe o que fazer com os dados (equipe, demandas, rotinas...).
 echo.
 choice /c SN /m "  Quer continuar"
@@ -83,8 +83,8 @@ if defined PY %PY% -m hub.atalho remover
 
 echo  Apagando os arquivos do programa...
 for %%D in (.venv hub tests tools docs .pytest_cache __pycache__) do if exist "%%D\" rmdir /s /q "%%D"
-for %%F in (iniciar.bat instalar.bat demo.bat README.md LICENSE pyproject.toml requirements.txt requirements-dev.txt .gitattributes .gitignore) do if exist "%%F" del /f /q "%%F"
-if exist ".venv\" echo  Nao consegui apagar a pasta .venv (algo ainda esta usando). Reinicie o PC e apague esta pasta a mao.
+for %%F in (Hub.exe Instalar.exe Demo.exe Desinstalar.exe iniciar.bat instalar.bat demo.bat desinstalar.bat scripts\iniciar.bat scripts\instalar.bat scripts\demo.bat README.md LICENSE pyproject.toml requirements.txt requirements-dev.txt .gitattributes .gitignore) do if exist "%%F" del /f /q "%%F"
+if exist ".venv\" echo  Nao consegui apagar a pasta .venv, algo ainda esta usando. Reinicie o PC e apague esta pasta a mao.
 
 echo.
 echo  Pronto! O Hub foi desinstalado.
@@ -93,7 +93,7 @@ echo.
 pause
 rem por ultimo, o proprio desinstalar.bat e a pasta (so se ficou vazia; nada que nao seja do Hub e apagado)
 cd /d "%TEMP%"
-(goto) 2>nul & del /f /q "%HUBDIR%desinstalar.bat" & rmdir "%HUBDIR:~0,-1%" 2>nul
+(goto) 2>nul & del /f /q "%HUBDIR%scripts\desinstalar.bat" & rmdir "%HUBDIR%scripts" 2>nul & rmdir "%HUBDIR:~0,-1%" 2>nul
 
 :cancelado
 echo  Nada foi alterado.

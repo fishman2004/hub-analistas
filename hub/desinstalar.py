@@ -1,7 +1,7 @@
-"""Ajuda do desinstalar.bat: mostra onde estão os dados, guarda uma cópia e apaga os dados.
+"""Ajuda do Desinstalar.exe: mostra onde estão os dados, guarda uma cópia e apaga os dados.
 
 Só usa a biblioteca padrão (roda mesmo com o ambiente quebrado, com o Python do Windows).
-O desinstalar.bat fecha o Hub antes de chamar isto, e cuida sozinho do "abrir com o Windows"
+O Desinstalar.exe fecha o Hub antes de chamar isto, e cuida sozinho do "abrir com o Windows"
 e dos arquivos do programa.
 
     python -m hub.desinstalar info          mostra a pasta dos dados e as pastas escolhidas fora dela

@@ -3,7 +3,7 @@
 Leva uns 10 minutos, no seu PC. Para o passo do pedido, peça ajuda a um colega (ou use uma janela anônima do navegador como se fosse outra pessoa).
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. O banco ganha uma tabela nova, a dos pedidos de cadastro (a cópia de antes fica na pasta de backups).
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. O banco ganha uma tabela nova, a dos pedidos de cadastro (a cópia de antes fica na pasta de backups).
 - Ninguém perde o PIN: quem já entrava continua entrando com o mesmo PIN.
 
 ## Entrar

@@ -1,4 +1,4 @@
-"""Ponto de entrada: `python -m hub` (é o que o iniciar.bat chama no PC reserva)."""
+"""Ponto de entrada: `python -m hub` (é o que o Hub.exe chama no PC reserva)."""
 
 import logging
 import socket
@@ -15,7 +15,7 @@ from .paths import data_dir
 from .winsys import open_tv, stop_hub_on_port
 
 PORT = 8800
-DEMO_PORT = 8899  # modo demonstração (demo.bat): outra porta, para abrir junto com o Hub de verdade
+DEMO_PORT = 8899  # modo demonstração (Demo.exe): outra porta, para abrir junto com o Hub de verdade
 BACKUP_EVERY_SECONDS = 24 * 3600
 log = logging.getLogger("hub")
 
@@ -78,7 +78,7 @@ def replace_old_hub(port: int = PORT, wait_seconds: float = 15.0) -> socket.sock
 def server_config(app):
     import uvicorn
 
-    # log_config=None: sob pythonw (iniciar.bat) não há console e o log padrão do uvicorn quebra
+    # log_config=None: sob pythonw (Hub.exe) não há console e o log padrão do uvicorn quebra
     return uvicorn.Config(app, log_level="warning", log_config=None)
 
 

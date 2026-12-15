@@ -3,7 +3,7 @@
 Leva uns 10 minutos, com duas pessoas (uma delas gestora ou administradora).
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala. Ao abrir, o Hub copia o banco e acrescenta as notas sozinho.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala. Ao abrir, o Hub copia o banco e acrescenta as notas sozinho.
 
 ## Criar e escrever
 1. No menu, abra **Notas** e clique em **+ Nova nota**. Escreva um título e algumas linhas.

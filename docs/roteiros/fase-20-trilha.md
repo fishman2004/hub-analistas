@@ -3,7 +3,7 @@
 Leva uns 15 minutos, com a TV da sala ligada e o app aberto no seu PC. Use o gestor (ou um administrador) e dois analistas.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 14): o Hub faz uma cópia antes, na pasta `copias`.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 14): o Hub faz uma cópia antes, na pasta `copias`.
 - No menu, ao lado de **Quadro**, aparece **Trilha**.
 
 ## Montar a trilha

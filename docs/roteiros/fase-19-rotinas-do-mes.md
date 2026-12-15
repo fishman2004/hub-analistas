@@ -3,7 +3,7 @@
 Leva uns 15 minutos, com a TV da sala ligada e o app aberto no seu PC. Use o gestor (ou um administrador) e um analista.
 
 ## Antes de começar
-- Extraia o ZIP por cima, rode `instalar.bat` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 13): o Hub faz uma cópia antes, na pasta `copias`.
+- Extraia o ZIP por cima, rode `Instalar.exe` e reinicie o PC da sala, como sempre. Esta fase muda o banco (migração 13): o Hub faz uma cópia antes, na pasta `copias`.
 - Em **Calendário**, ao lado de Mês, Semana e Lista, aparece **Rotinas do mês**.
 
 ## Cadastro (gestor ou administrador)
