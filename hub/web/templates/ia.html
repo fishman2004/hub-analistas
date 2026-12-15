@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% set active = 'ia' %}
-{% block title %}Hub com IA · Hub dos Analistas{% endblock %}
+{% block title %}Hub com Chave API IA · Hub dos Analistas{% endblock %}
 {% block main %}
-<h1>Hub com IA <span class="selo-demo">demonstração · {{ empresa }}</span></h1>
+<h1>Hub com Chave API IA <span class="selo-demo">demonstração · {{ empresa }}</span></h1>
 {% if error %}<div class="erro" role="alert">{{ error }}</div>{% endif %}
 {% if ok %}<div class="sucesso" role="status">{{ ok }}</div>{% endif %}
-<p class="ajuda">Tudo aqui usa dados <strong>fictícios</strong>. Para a IA vai só um resumo em porcentagens (pastas, Televendas, fornecedores e produtos foco), nunca nomes de clientes ou valores em reais.</p>
+<p class="ajuda">Tudo aqui usa dados <strong>fictícios</strong>. Para a API de IA vai só um resumo em porcentagens (pastas, Televendas, fornecedores e produtos foco), nunca nomes de clientes ou valores em reais.</p>
 
 <section class="ficha cartao-form largo">
   <h2>Situação</h2>
   {% if analysis %}
-  <p>{% if analysis.fonte == 'ia' %}<span class="ok">✦ Análise escrita pela IA</span>{% else %}<span class="falha">Frases prontas do Hub (sem IA)</span>{% endif %}
+  <p>{% if analysis.fonte == 'ia' %}<span class="ok">✦ Análise escrita pela IA</span>{% else %}<span class="falha">Frases prontas do Hub (sem Chave API IA)</span>{% endif %}
      · dados até {{ analysis.summary.ultimo_dia }} · feita às {{ analysis.quando.strftime('%H:%M') }}</p>
   {% if analysis.aviso %}<div class="aviso" role="status">{{ analysis.aviso }}</div>{% endif %}
   {% else %}
@@ -40,7 +40,7 @@
     <button>Perguntar</button>
   </form>
   <p class="ajuda">Ideias: "Qual pasta está mais longe do ritmo?", "Como estão os produtos foco?", "O que devo cobrar hoje?"</p>
-  {% if answer %}<div class="ia-resposta"><p>{{ answer }}</p><p class="ajuda">{{ '✦ resposta da IA' if answer_source == 'ia' else 'resposta pronta do Hub (sem IA)' }}</p></div>{% endif %}
+  {% if answer %}<div class="ia-resposta"><p>{{ answer }}</p><p class="ajuda">{{ '✦ resposta da IA' if answer_source == 'ia' else 'resposta pronta do Hub (sem Chave API IA)' }}</p></div>{% endif %}
 </section>
 
 {% if analysis and analysis.boletins %}
@@ -57,10 +57,10 @@
 
 {% if user.is_admin %}
 <section class="ficha cartao-form largo">
-  <h2>Chave da IA</h2>
+  <h2>Chave API IA</h2>
   <p>Chave atual: <strong>{{ key_masked or 'nenhuma' }}</strong></p>
   <form method="post" action="/ia/chave" class="ia-pergunta" autocomplete="off">
-    <input type="password" name="chave" placeholder="Cole a chave aqui (sk-ant-...)" aria-label="Chave da IA">
+    <input type="password" name="chave" placeholder="Cole a chave aqui (sk-ant-...)" aria-label="Chave API IA">
     <button>Salvar e testar</button>
   </form>
   <form method="post" action="/ia/testar" class="linha-botoes"><button class="secundario">Testar a chave salva</button></form>

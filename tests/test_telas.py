@@ -38,7 +38,7 @@ PANELS = {"metas-mes": "20", "metas-dia": "15", "produtos-foco": "15", "forneced
           "rotinas-mes": "25",  # fase 19
           "trilhas": "25",  # fase 20
           "televendas": "20", "televendas-comparativo": "15", "televendas-frases": "20",  # fase 29
-          "destaques": "20",  # Hub com IA (demonstração)
+          "destaques": "20",  # Hub com Chave API IA (demonstração)
           "ecommerce": "20", "ecommerce-frases": "20"}  # fase 31
 
 

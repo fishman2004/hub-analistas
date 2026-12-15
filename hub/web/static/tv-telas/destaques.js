@@ -1,4 +1,4 @@
-// Tela "Destaque do dia" (Hub com IA, modo demonstração): frases curtas sobre os números do dia,
+// Tela "Destaque do dia" (Hub com Chave API IA, modo demonstração): frases curtas sobre os números do dia,
 // escritas pela IA a cada atualização das planilhas (ou frases prontas do Hub, sem chave).
 // Só entra na rotação no modo demonstração e com os painéis carregados (o servidor decide).
 (function () {

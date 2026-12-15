@@ -95,7 +95,7 @@ SCREENS: list[Screen] = [
     Screen("ecommerce-frases", "E-commerce em destaque", 20, tv_ecommerce_frases),
     # envios do Pombo (fase 9): só entra com a pasta do histórico configurada e algum envio hoje
     Screen("envios", "Envios do dia", 15, tv_envios),
-    # Hub com IA (modo demonstração): frases sobre os números, escritas pela IA a cada atualização das planilhas
+    # Hub com Chave API IA (modo demonstração): frases sobre os números, escritas pela IA a cada atualização das planilhas
     Screen("destaques", "Destaque do dia", 20, tv_destaques),
 ]
 SCREEN_IDS = {s.id for s in SCREENS}

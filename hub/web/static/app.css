@@ -735,7 +735,7 @@ a.rm-num:hover, a.rm-num[aria-current] { background: var(--fundo); border-color:
   .config-abas a { padding: 7px 10px; }
 }
 
-/* Hub com IA (modo demonstração) */
+/* Hub com Chave API IA (modo demonstração) */
 .selo-demo { font-size: .9rem; font-weight: 600; vertical-align: middle; background: #2a3550; color: #c9d6ff; border-radius: 1rem; padding: .2rem .7rem; }
 .ia-pergunta { display: flex; gap: .6rem; flex-wrap: wrap; }
 .ia-pergunta input { flex: 1 1 20rem; }

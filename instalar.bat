@@ -24,8 +24,11 @@ if errorlevel 1 ( echo  Falha ao instalar as dependencias. Verifique a internet.
 rem abre o Hub sozinho quando o Windows iniciar
 ".venv\Scripts\python.exe" -c "from pathlib import Path; from hub.winsys import set_start_with_windows; set_start_with_windows(True, Path(r'%~dp0.'))"
 
+rem atalho com icone na Area de Trabalho (se falhar, o iniciar.bat continua valendo)
+".venv\Scripts\python.exe" -m hub.atalho criar
+
 echo.
-echo  Pronto! De dois cliques em iniciar.bat
+echo  Pronto! De dois cliques no atalho "Hub dos Analistas" da Area de Trabalho (ou em iniciar.bat)
 echo  (o Hub tambem vai abrir sozinho quando o Windows iniciar)
 echo.
 pause

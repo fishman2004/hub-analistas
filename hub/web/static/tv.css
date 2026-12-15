@@ -703,7 +703,7 @@ body.exportar .tela.ativa { animation: none; }  /* PDF: nada pela metade */
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Destaque do dia (Hub com IA, modo demonstração) */
+/* Destaque do dia (Hub com Chave API IA, modo demonstração) */
 .destaques { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-height: 0; overflow: hidden; }
 .destaque { display: flex; align-items: center; gap: 1.4rem; background: var(--cartao); border-radius: .9rem; padding: 1rem 1.6rem;
   border-left: .45rem solid #7c9cff; opacity: 0; animation: destaque-entra .7s ease-out forwards; animation-delay: var(--atraso, 0s); }

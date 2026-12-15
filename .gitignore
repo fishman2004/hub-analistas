@@ -1,5 +1,6 @@
-.claude/
-.venv/
+# Pastas locais de ferramentas, editores e ambiente
+.*/
+!.github/
 __pycache__/
 *.db
 *.db-*

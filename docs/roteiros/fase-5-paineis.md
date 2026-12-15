@@ -4,7 +4,7 @@ Leva uns 20 minutos, com o app aberto num PC e olhando para a TV.
 
 ## Antes de começar
 - Depois de extrair o ZIP por cima, rode `instalar.bat` de novo: esta fase traz uma peça nova (o leitor de `.xlsx`).
-- Tenha à mão as 6 planilhas do mês, com os nomes exatos (veja [paineis.md](../paineis.md#os-6-arquivos)).
+- Tenha à mão as 6 planilhas do mês, com os nomes exatos (veja [paineis.md](../paineis.md#os-arquivos)).
 
 ## Pasta dos painéis
 1. Entre no app como administrador e abra **Painéis** no menu. A página mostra a pasta (padrão: `%LOCALAPPDATA%\Hub\Painéis`) e as 6 planilhas como "Arquivo não encontrado na pasta".

@@ -78,9 +78,12 @@ echo.
 echo  Tirando do "abrir junto com o Windows"...
 del /f /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Hub.cmd" >nul 2>nul
 
+rem o atalho da Area de Trabalho
+if defined PY %PY% -m hub.atalho remover
+
 echo  Apagando os arquivos do programa...
 for %%D in (.venv hub tests tools docs .pytest_cache __pycache__) do if exist "%%D\" rmdir /s /q "%%D"
-for %%F in (iniciar.bat instalar.bat README.md LICENSE pyproject.toml requirements.txt requirements-dev.txt .gitattributes .gitignore) do if exist "%%F" del /f /q "%%F"
+for %%F in (iniciar.bat instalar.bat demo.bat README.md LICENSE pyproject.toml requirements.txt requirements-dev.txt .gitattributes .gitignore) do if exist "%%F" del /f /q "%%F"
 if exist ".venv\" echo  Nao consegui apagar a pasta .venv (algo ainda esta usando). Reinicie o PC e apague esta pasta a mao.
 
 echo.

@@ -1,4 +1,4 @@
-"""Hub com IA (modo demonstração): frases sobre os números, análise automática e "Pergunte ao Hub".
+"""Hub com Chave API IA (modo demonstração): frases sobre os números, análise automática e "Pergunte ao Hub".
 
 Como funciona:
 - O Hub calcula os painéis como sempre (paineis.py). Daqui sai para a IA só um RESUMO em porcentagens
@@ -107,7 +107,7 @@ def summary(snap) -> dict | None:
     return out
 
 
-# ---------- frases locais (sem IA) ----------
+# ---------- frases locais (sem Chave API IA) ----------
 
 def _rank(s: dict, key: str) -> list[dict]:
     rows = [e for e in s["equipes"] if e["equipe"] != "Total" and e.get(key) is not None]
@@ -252,9 +252,9 @@ def _explain(exc: Exception) -> str:
     try:
         import anthropic
     except ImportError:
-        return "A biblioteca da IA não está instalada: rode o instalar.bat de novo."
+        return "A biblioteca da API de IA não está instalada: rode o instalar.bat de novo."
     if isinstance(exc, anthropic.AuthenticationError):
-        return "A chave foi recusada (vencida ou inválida). Confira a chave em Hub com IA."
+        return "A chave foi recusada (vencida ou inválida). Confira a chave em Hub com Chave API IA."
     if isinstance(exc, anthropic.PermissionDeniedError):
         return "A chave não tem permissão para usar a API."
     if isinstance(exc, anthropic.RateLimitError):
@@ -402,7 +402,7 @@ class Analyst:
                 log.warning("ia: análise caiu para as frases locais: %s", type(exc).__name__)
                 aviso = _explain(exc)
         else:
-            aviso = "Sem chave: frases prontas do Hub. Cole a chave em Hub com IA para a IA escrever."
+            aviso = "Sem chave: frases prontas do Hub. Cole a chave em Hub com Chave API IA para a IA escrever."
         return Analysis(s, local_highlights(s), local_analysis(s), local_bulletins(s), "local", now, aviso)
 
     def answer(self, question: str) -> tuple[str, str]:

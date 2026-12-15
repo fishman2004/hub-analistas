@@ -2031,14 +2031,14 @@ def create_app(db: Database, clock: Callable[[], datetime] = datetime.now) -> Fa
             return config_page(request, user, 422, error_som=str(exc))
         return config_page(request, user, ok_som=True)
 
-    # ---------- Hub com IA (modo demonstração) ----------
+    # ---------- Hub com Chave API IA (modo demonstração) ----------
 
     templates.env.globals["ia_demo"] = ia.is_demo
 
     def ia_page(request: Request, user: Person, status_code: int = 200, **ctx) -> HTMLResponse:
         if not ia.is_demo():
             return page(request, "sem-permissao.html", user, 404,
-                        message="O Hub com IA só abre no modo demonstração (demo.bat), com dados fictícios.")
+                        message="O Hub com Chave API IA só abre no modo demonstração (demo.bat), com dados fictícios.")
         analysis = ia.analyst_for(db).get(clock())
         return page(request, "ia.html", user, status_code, analysis=analysis, empresa=demo.COMPANY,
                     demo_day=demo.current_day(db), key_masked=ia.masked(ia.read_key()), key_file=ia.key_path(), **ctx)

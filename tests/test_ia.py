@@ -1,4 +1,4 @@
-"""Hub com IA (modo demonstração): resumo só com %, frases locais, IA falsa, chave e páginas."""
+"""Hub com Chave API IA (modo demonstração): resumo só com %, frases locais, IA falsa, chave e páginas."""
 
 import json
 from datetime import date, datetime
@@ -138,7 +138,7 @@ def test_pages(demo_db, monkeypatch):
     r = c.post(f"/entrar/{ana.id}", data={"pin": "1234"}, follow_redirects=False)
     assert r.status_code == 303
     page = c.get("/ia").text
-    assert "Hub com IA" in page and "Distribuidora Exemplo" in page and 'href="/ia"' in page
+    assert "Hub com Chave API IA" in page and "Distribuidora Exemplo" in page and 'href="/ia"' in page
     assert "Frases prontas do Hub" in page
     r = c.post("/ia/perguntar", data={"pergunta": "Como está o Televendas?"})
     assert r.status_code == 200 and "Televendas:" in r.text
@@ -173,11 +173,11 @@ def test_usage_only_in_admin_settings(demo_db, monkeypatch):
     c = TestClient(create_app(demo_db, clock=lambda: datetime.now()), base_url=BASE)
     people = {p.name: p for p in list_people(demo_db)}
     assert c.post("/entrar", data={"nome": "Carla Dias", "pin": "1234"}, follow_redirects=False).status_code == 303
-    assert "Uso da IA" not in c.get("/ia").text
+    assert "Uso da Chave API IA" not in c.get("/ia").text
     assert c.get("/configuracoes").status_code == 403  # analista não abre Configurações
     c.post("/sair")
     assert c.post("/entrar", data={"nome": "Ana Souza", "pin": "1234"}, follow_redirects=False).status_code == 303
     page = c.get("/configuracoes").text
-    assert "Uso da IA" in page and "Testes da chave: 1" in page
+    assert "Uso da Chave API IA" in page and "Testes da chave: 1" in page
     monkeypatch.delenv("HUB_DEMO")
-    assert "Uso da IA" not in c.get("/configuracoes").text
+    assert "Uso da Chave API IA" not in c.get("/configuracoes").text

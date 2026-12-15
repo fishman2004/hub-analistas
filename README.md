@@ -8,8 +8,17 @@
 Presença da equipe e quadro de demandas (A fazer · Fazendo · Concluído hoje), lançado por cada analista no próprio PC.</p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.29.0-2f6f9f" alt="Versão 1.29.0">
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/Windows-sem%20administrador-0078D4" alt="Windows, sem administrador">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2e8b57" alt="Licença MIT"></a>
+</p>
+
+<p align="center">
   <img src="docs/imagens/tv.jpg" width="820" alt="Tela da TV: faixa de presença no topo e três colunas de demandas com a cor de cada analista">
 </p>
+
+> **Estado:** finalizado e em uso na sala. Novas versões saem quando houver necessidade.
 
 ---
 
@@ -73,8 +82,8 @@ flowchart LR
 
 1. Python 3.12+ "só para mim" ([passo a passo](docs/instalacao.md)).
 2. Baixe o projeto (**Code › Download ZIP**) e extraia numa pasta fixa.
-3. Dois cliques em **`instalar.bat`**. Ele também faz o Hub abrir junto com o Windows.
-4. Dois cliques em **`iniciar.bat`**. A TV abre em tela cheia. Se ela não tocar o aviso das rotinas, [libere o som no Edge](docs/roteiros/fase-7-rotinas.md#som-na-tv).
+3. Dois cliques em **`instalar.bat`**. Ele também faz o Hub abrir junto com o Windows e cria o atalho **Hub dos Analistas**, com ícone, na Área de Trabalho.
+4. Dois cliques no atalho (ou em **`iniciar.bat`**). A TV abre em tela cheia. Se ela não tocar o aviso das rotinas, [libere o som no Edge](docs/roteiros/fase-7-rotinas.md#som-na-tv).
 5. Em outro PC, abra `http://NOME-DO-PC-RESERVA:8800` e clique em **Criar o primeiro administrador**. Depois, cada pessoa pede o cadastro na tela Entrar e você aprova em **Pessoas** (ou cadastra a equipe direto em **Pessoas**).
 6. Usa o Pombo? Em **Configurações → Pombo**, informe a pasta do histórico (a mesma escolhida no Pombo de cada analista, em Configurações › Pasta do histórico). Os envios de hoje aparecem na página **Envios** e na TV.
 
@@ -92,9 +101,9 @@ $env:HUB_DADOS = "$env:TEMP\hub-demo"
 
 Cria uma equipe, demandas, rotinas, prioridades do mês, planilhas de vendas e um histórico do Pombo **fictícios** numa pasta separada (PIN de todos: `1234`). O script se recusa a escrever sobre uma equipe de verdade.
 
-### Demonstração com IA
+### Demonstração com Chave API IA
 
-Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A chave da IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
+Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma empresa fictícia, numa pasta e porta separadas (8899), com a tela **Destaque do dia**, a análise automática, o **Pergunte ao Hub** e a prévia do boletim. A Chave API IA fica só no PC. Detalhes em [docs/demo-ia.md](docs/demo-ia.md).
 
 ## Documentação
 
@@ -107,10 +116,12 @@ Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma 
 | [Painéis de dados](docs/paineis.md) | Quem exporta as planilhas: nomes, colunas e como o Hub calcula |
 | [PHD automático](docs/phd.md) | O PHD calculado da 8081, uma planilha por pasta, para o Pombo mandar no grupo |
 | [Base 8081 do Google Drive](docs/drive-8081.md) | Como o Hub baixa sozinho a 8081 que a automação salva no Drive (a ponte com chave) |
-| [Hub com IA (demonstração)](docs/demo-ia.md) | Quem vai apresentar: como abrir, a chave, o roteiro e o que vai para a IA |
+| [Hub com Chave API IA (demonstração)](docs/demo-ia.md) | Quem vai apresentar: como abrir, a chave, o roteiro e o que vai para a API de IA |
 | [Limitações](docs/limitacoes.md) | Todos |
-| [Roadmap](docs/roadmap.md) | As fases da v2 (tema, PIN, gestor, TV em rotação, painéis, banco de horas, rotinas, prioridades do mês, Pombo) e da v3 |
+| [Roadmap](docs/roadmap.md) | As 31 fases já entregues e as ideias para depois |
 | [Plano da v3](docs/plano-v3.md) | As sugestões do gestor: pausa da TV, anexos, notas, calendário, modos da TV e PDF |
+| [Plano da v5](docs/plano-v5.md) | Rotinas do mês, trilha do dia, animações e a 8081 do Google Drive |
+| [Roteiros de teste](docs/roteiros/) | Como conferir cada fase, passo a passo |
 | [Decisões técnicas](docs/decisoes.md) | Por que cada escolha foi feita |
 
 ## Para desenvolvedores
@@ -120,10 +131,19 @@ Dois cliques em **`demo.bat`** abrem o Hub com a **Distribuidora Exemplo**, uma 
 .venv\Scripts\python -m pytest
 ```
 
-Python 3.12+ · FastAPI · Jinja2 · SQLite (WAL) · JavaScript puro na TV · pytest. O design e o plano de construção da v1 estão em [docs/v1-design.md](docs/v1-design.md) e [docs/v1-plano.md](docs/v1-plano.md).
+Python 3.12+ · FastAPI · Jinja2 · SQLite (WAL) · JavaScript puro na TV · pytest, com mais de 480 testes automáticos. O design e o plano de construção da v1 estão em [docs/v1-design.md](docs/v1-design.md) e [docs/v1-plano.md](docs/v1-plano.md).
 
-Projeto irmão: [Pombo](https://github.com/fishman2004/pombo), que envia os relatórios por e-mail e WhatsApp. O Hub lê o histórico dele para a tela Envios do dia ([como](docs/arquitetura.md#envios-do-pombo-fase-9)).
+## Projetos irmãos
 
----
+- [Pombo](https://github.com/fishman2004/pombo), que envia os relatórios por e-mail e WhatsApp. O Hub lê o histórico dele para a tela Envios do dia ([como](docs/arquitetura.md#envios-do-pombo-fase-9)).
+- [AtualizaPF](https://github.com/fishman2004/Atualiza_PF): atualiza as planilhas do Excel no horário.
 
-Feito por **Kayo Ibiapino**, analista de dados.
+## Licença
+
+[MIT](LICENSE) © 2026 Kayo Ibiapino. Você pode usar, adaptar e distribuir, inclusive na empresa, desde que mantenha o aviso de direitos autorais e a licença.
+
+## Autor
+
+Criado por **Kayo Ibiapino**, analista de dados e desenvolvedor.
+
+[GitHub](https://github.com/fishman2004) · [LinkedIn](https://www.linkedin.com/in/kayo-ibiapino-584756275/) · [krli_1@proton.me](mailto:krli_1@proton.me)
